@@ -3,10 +3,10 @@ import {
   expect,
 } from '@playwright/test';
 
-import { DashboardPage } from '../pages/staff/DashboardPage';
+import { StaffDashboardPage } from '../pages/staff/dashboard/StaffDashboardPage';
 
 type TestFixtures = {
-  dashboardPage: DashboardPage;
+  dashboardPage: StaffDashboardPage;
 };
 
 export const test =
@@ -16,7 +16,7 @@ export const test =
       use,
     ) => {
       const dashboardPage =
-        new DashboardPage(page);
+        new StaffDashboardPage(page);
 
       await use(dashboardPage);
     },

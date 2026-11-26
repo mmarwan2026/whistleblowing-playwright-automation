@@ -1,13 +1,11 @@
 import { expect, Page } from '@playwright/test';
 import { ReportDetailsData } from '../../../../models/public/ReportDetailsData';
 
-const CATEGORY_LABEL = /Select From the List Below the Category That Best Describes the Main Matter You Are Reporting/i;
-
 export class ReportDetailsStep {
   constructor(private readonly page: Page) {}
 
   private category() {
-    return this.page.getByRole('combobox', { name: CATEGORY_LABEL });
+    return this.page.locator('button#subcategory');
   }
 
   private incidentDescription() {
@@ -39,30 +37,41 @@ export class ReportDetailsStep {
     await expect(this.incidentDate()).toBeVisible();
     await expect(this.page.getByRole('radio', { name: 'Yes', exact: true })).toBeVisible();
     await expect(this.page.getByRole('radio', { name: 'No', exact: true })).toBeVisible();
-    await expect(this.page.getByRole('radio', { name: 'Unknown', exact: true })).toBeVisible();
+    await expect(this.page.getByRole('radio', { name: 'Unsure', exact: true })).toBeVisible();
   }
 
   async fill(data: ReportDetailsData): Promise<void> {
-    await expect(
-      this.category().locator('option').filter({ hasText: data.category })
-    ).toHaveCount(1, { timeout: 30000 });
-
-    await this.category().selectOption({ label: data.category });
+    await expect(this.category()).toBeEnabled();
+    if (!(await this.category().innerText()).includes(data.category)) {
+      const clear = this.category().getByRole('button', { name: 'Clear selection', exact: true });
+      if (await clear.isVisible()) await clear.click();
+      const option = this.page.getByRole('option', { name: data.category, exact: true });
+      // The form can rerender after the preceding step saves. Reopen only
+      // when that rerender has closed the list; never retry a submission.
+      await expect(async () => {
+        if ((await this.category().innerText()).includes(data.category)) return;
+        if ((await this.category().getAttribute('aria-expanded')) !== 'true') await this.category().click();
+        await expect(option).toBeVisible({ timeout: 1000 });
+        await option.click({ timeout: 1000 });
+        await expect(this.category()).toContainText(data.category, { timeout: 1000 });
+      }).toPass({ timeout: 15000, intervals: [250, 500, 1000] });
+    }
+    await expect(this.category()).toContainText(data.category);
     await this.incidentDescription().fill(data.incidentDescription);
     if (data.policyReference) await this.policyReference().fill(data.policyReference);
     await this.awarenessMethod().fill(data.awarenessMethod);
     if (data.location) await this.location().fill(data.location);
     await this.incidentDate().fill(data.incidentDate);
-    await this.page.getByRole('radio', { name: data.ongoing, exact: true }).check();
+    await this.page.getByRole('radio', { name: data.ongoing, exact: true }).click();
   }
 
   async next(): Promise<void> {
     await this.page.getByRole('button', { name: 'Next', exact: true }).click();
-    await expect(this.page.getByRole('heading', { name: 'Person(s) Involved', level: 2 })).toBeVisible();
+    await expect(this.page.getByRole('heading', { name: 'Individuals Involved', level: 2 })).toBeVisible();
   }
 
   async back(): Promise<void> {
-    await this.page.getByRole('button', { name: 'Back', exact: true }).click();
+    await this.page.getByRole('button', { name: 'Previous', exact: true }).click();
     await expect(this.page.getByRole('heading', { name: 'Reporter Information', level: 2 })).toBeVisible();
   }
 }

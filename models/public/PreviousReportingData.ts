@@ -1,24 +1,18 @@
+/** Fields exposed by the live Previous Reporting step. */
 export interface PreviousReportingData {
   previouslyReported: 'Yes' | 'No';
-
-  /** Current UI branch selected when previouslyReported is Yes. */
   reportingChannel?: 'platform' | 'anotherChannel';
-  reportingChannelType?: string;
+  reportingChannelType?: 'Email' | 'Message' | 'Telephone' | 'In Person' | 'Another Reporting System' | 'Other';
   reportedToDepartment?: string;
-
-  hasSystemReference?: 'Yes' | 'No' | "I don't remember";
+  hasSystemReference?: 'Yes' | 'No';
   referenceNumber?: string;
-
-  relevantInfo?: string;
-  outcomeIfKnown?: string;
-
-  firstName?: string;
-  lastName?: string;
-  positionDepartment?: string;
-  previousReporterCompany?: string;
-  previousReporterDepartment?: string;
-
-  knowsExactDate?: 'Yes' | 'No';
   reportingDate?: string;
-  dateDescription?: string;
+  outcomeIfKnown?: string;
+  fullName?: string;
+  jobTitle?: string;
+  companyName?: string;
+  departmentName?: string;
+  countryCode?: string;
+  phoneNumber?: string;
+  emailAddress?: string;
 }

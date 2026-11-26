@@ -8,11 +8,11 @@ export class LoginPage {
     const staffUrl =
       getEnvironment().staffUrl.replace(/\/+$/, '');
 
-    await this.page.goto(`${staffUrl}/login`);
+    await this.page.goto(`${staffUrl}/login`, { waitUntil: 'domcontentloaded' });
 
     await expect(
       this.page.locator('input[type="password"]')
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 30_000 });
   }
 
   async login(

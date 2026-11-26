@@ -12,6 +12,6 @@ export class HomePage extends BasePage {
   }
 
   async startReport() {
-    await this.page.getByRole('link', { name: /submit.*report|report/i }).click();
+    await this.page.getByRole('link', { name: 'Start a new report' }).click();
   }
 }

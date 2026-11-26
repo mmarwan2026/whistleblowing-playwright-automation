@@ -1,0 +1,157 @@
+{
+  "capturedAt": "2026-11-05T18:31:18.692Z",
+  "checks": [
+    {
+      "requirementId": "1.19",
+      "status": "Cannot verify",
+      "finding": "The phrase is not in DOM text; inspect the captured logo image before assessing text embedded in the image.",
+      "step": "Landing page — Arabic",
+      "screenshot": "live-evidence/landing-arabic.png",
+      "observedText": "اللغة\nEnglish\nعربي\nINDEPENDENT • ANONYMOUS • CONFIDENTIAL\nWe Are Listening\n\nThe Whistleblowing Portal enables secure, confidential reporting of misconduct, fraud, ethical breaches, and safety concerns. Every report is handled with strict confidentiality.\n\nReportable matters include violations of laws, regulations, the Code of Conduct, and internal policies. Examples include fraud, corruption, workplace misconduct, misuse of authority, misuse of assets, and other integrity-related concerns.\n\nWhat would you like to do?\n\nNo registration is required.\n\nMAKE A NEW REPORT\nابدأ بلاغًا جديدًا\n→\n\nSubmit a confidential report. You will receive a Report Reference Number and an Access Code for future follow-ups.\n\nTRACK OR UPDATE A REPORT\nاستخدم بياناتك\n→\n\nAccess your submitted report to follow up, communicate securely with the handling team, or provide additional information.\n\nSave your Report Reference Number and Access Code in a secure location. These details are required to access and follow up on your report.\n\nClick here to know how reports are handled\nOTHER REPORTING CHANNELS\nThe right channel for every concern\n\nWhile all concerns and allegations may be reported through this platform you may also choose to contact the relevant department directly if you believe the matter can be appropriately addressed through an available business channel.\n\nSome reporting routes may have different confidentiality, anonymity, identification, and access requirements. Before selecting a reporting route, please review the information provided for that route to understand how your report will be handled and whether access or identification is required.\n\nسياسة الخصوصية\nWELFARE\n\nContractor’s worker welfare, accommodation standards, living conditions, or delayed and unpaid wages affecting contractor workers.\n\nفتح القناة\n↗\nGRIEVANCE\n\nFor RSG employees only. Report workplace concerns such as unfair treatment, discrimination, harassment, misuse of authority, inappropriate requests, and concerns regarding the application of company policies.\n\nفتح القناة\n↗\nCYBERSECURITY\n\nCybersecurity incidents, security breaches, policy violations, or threats affecting company systems and information.\n\nفتح القناة\n↗\nSECURITY\n\nPhysical security incidents, threats, or concerns affecting people, facilities, assets, or operations.\n\nفتح القناة\n↗\nHEALTH & SAFETY\n\nUnsafe acts, hazardous conditions, near misses, or safety observations that can help prevent incidents and improve workplace safety.\n\nفتح القناة\n↗\n\n© 2026 البحر الأحمر الدولية | منصة الإبلاغ عن المخالفات\n\nخروج سريع"
+    },
+    {
+      "requirementId": "3.6",
+      "status": "Not fixed",
+      "finding": "At 390px width the picker fits without page-width overflow. Searching by full country name Egypt returns no matching country; searching +20 exposes a code result. The list displays country abbreviations rather than full names, so the requested country-name search is not fixed.",
+      "step": "Reporter Information — country search",
+      "screenshot": "live-evidence/reporter-country-mobile.png",
+      "searches": [
+        {
+          "query": "Egypt",
+          "containsEgypt": false,
+          "containsCode": false
+        },
+        {
+          "query": "+20",
+          "containsEgypt": false,
+          "containsCode": true
+        }
+      ],
+      "overflow": false,
+      "observedText": "Language\nEnglish\nعربي\n\n1 / 7 · Reporter Information\n\nReporter Information\nI do not wish to disclose my identity and would like to remain anonymous.\nFirst Name*\nLast Name*\nCompany*\nDepartment*\nPosition*\nHow would you like us to contact you? You may select one or both contact methods.\nPhone\nEmail\nSelect*\nSelect\nPhone Number*\nEmail Address\nNext\n\n© 2026 Red Sea Global | Whistleblowing Platform\n\nQUICK EXIT\nAFG-+93\nALB-+355\nALG-+213\nAND-+376\nANG-+244\nATG-+1268\nARG-+54\nARM-+374\nAUS-+61\nAUT-+43\nAZE-+994\nBAH-+1242\nBHR-+973\nBGD-+880\nBRB-+1246\nBLR-+375\nBEL-+32\nBLZ-+501\nBEN-+229\nBHU-+975\nBOL-+591\nBIH-+387\nBOT-+267\nBRA-+55\nBRN-+673\nBUL-+359\nBFA-+226\nBDI-+257\nCPV-+238\nCAM-+855\nCMR-+237\nCAN-+1\nCAF-+236\nCHA-+235\nCHL-+56\nCHN-+86\nCOL-+57\nCOM-+269\nCOD-+243\nCOG-+242\nCRC-+506\nCIV-+225\nCRO-+385\nCUB-+53\nCYP-+357\nCZE-+420\nDEN-+45\nDJI-+253\nDMA-+1767\nDOM-+1809\nECU-+593\nEGY-+20\nSLV-+503\nGNQ-+240\nERI-+291\nEST-+372\nSWZ-+268\nETH-+251\nFIJ-+679\nFIN-+358\nFRA-+33\nGAB-+241\nGAM-+220\nGEO-+995\nGER-+49\nGHA-+233\nGRE-+30\nGRN-+1473\nGTM-+502\nGUI-+224\nGNB-+245\nGUY-+592\nHAI-+509\nHON-+504\nHUN-+36\nISL-+354\nIND-+91\nIDN-+62\nIRN-+98\nIRQ-+964\nIRL-+353\nITA-+39\nJAM-+1876\nJPN-+81\nJOR-+962\nKAZ-+7\nKEN-+254\nKIR-+686\nKOS-+383\nKUW-+965\nKGZ-+996\nLAO-+856\nLAT-+371\nLBN-+961\nLES-+266\nLBR-+231\nLBY-+218\nLIE-+423\nLTU-+370\nLUX-+352"
+    },
+    {
+      "requirementId": "13.4",
+      "status": "Fixed",
+      "finding": "Checked five live report-detail fields under Chromium dark color preference. incidentdescrip: 15.73:1; whatrulepolicyo: 15.73:1; howdidyoubecome: 15.73:1; incidentlocatio: 15.73:1; incidentdate: 15.73:1. The screenshot records the rendered result.",
+      "step": "Report Details — dark mode",
+      "screenshot": "live-evidence/report-details-dark.png",
+      "contrast": [
+        {
+          "id": "incidentdescrip",
+          "foreground": "rgb(4, 37, 60)",
+          "background": "rgb(255, 255, 255)",
+          "contrast": 15.73
+        },
+        {
+          "id": "whatrulepolicyo",
+          "foreground": "rgb(4, 37, 60)",
+          "background": "rgb(255, 255, 255)",
+          "contrast": 15.73
+        },
+        {
+          "id": "howdidyoubecome",
+          "foreground": "rgb(4, 37, 60)",
+          "background": "rgb(255, 255, 255)",
+          "contrast": 15.73
+        },
+        {
+          "id": "incidentlocatio",
+          "foreground": "rgb(4, 37, 60)",
+          "background": "rgb(255, 255, 255)",
+          "contrast": 15.73
+        },
+        {
+          "id": "incidentdate",
+          "foreground": "rgb(4, 37, 60)",
+          "background": "rgb(255, 255, 255)",
+          "contrast": 15.73
+        }
+      ]
+    },
+    {
+      "requirementId": "5.6",
+      "status": "Partially fixed",
+      "finding": "Updated labels and Select are present. Requested tooltips were not exposed when hovering these fields/headers: Job Title, Company Name, Department Name, Role in Reported Matter.",
+      "step": "Individuals Involved — tooltip checks",
+      "screenshot": "live-evidence/individual-tooltips.png",
+      "tooltips": [
+        {
+          "field": "Job Title",
+          "expected": "Enter your full job title. Do not use acronyms.",
+          "observed": [],
+          "nativeTitle": null
+        },
+        {
+          "field": "Company Name",
+          "expected": "Enter the full company name. Do not use acronyms.",
+          "observed": [],
+          "nativeTitle": null
+        },
+        {
+          "field": "Department Name",
+          "expected": "Enter the full department name. Do not use acronyms.",
+          "observed": [],
+          "nativeTitle": null
+        },
+        {
+          "field": "Role in Reported Matter",
+          "expected": "Describe how this entity is connected to the reported matter. For example, contractor, supplier, business partner, witness, or an affected party.",
+          "observed": [],
+          "nativeTitle": null
+        }
+      ]
+    },
+    {
+      "requirementId": "6.5",
+      "status": "Not fixed",
+      "finding": "Hovered the Entity Name input and column header: the requested tooltip was not exposed; the input title is null.",
+      "step": "Entities Involved — tooltip check",
+      "screenshot": "live-evidence/entity-name-tooltip.png",
+      "observed": [],
+      "nativeTitle": null
+    },
+    {
+      "requirementId": "13.5",
+      "status": "Fixed",
+      "finding": "After completing steps 1–6 and returning to step 2, tested direct navigation to completed steps 3–6: 3 reachable, 4 reachable, 5 reachable, 6 reachable.",
+      "step": "Completed-step navigation",
+      "screenshot": "live-evidence/completed-step-navigation.png",
+      "navigation": [
+        {
+          "step": 3,
+          "reachable": true,
+          "heading": "Individuals Involved"
+        },
+        {
+          "step": 4,
+          "reachable": true,
+          "heading": "Entities Involved"
+        },
+        {
+          "step": 5,
+          "reachable": true,
+          "heading": "Previous Reporting"
+        },
+        {
+          "step": 6,
+          "reachable": true,
+          "heading": "Supporting Documents"
+        }
+      ]
+    }
+  ],
+  "observations": [
+    {
+      "requirementId": "4.8",
+      "step": "Report Details — date",
+      "screenshot": "live-evidence/report-details-date.png",
+      "details": {
+        "type": "date",
+        "lang": "en-GB",
+        "pageLang": "en",
+        "browserLanguage": "en-US"
+      }
+    }
+  ]
+}

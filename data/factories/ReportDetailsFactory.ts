@@ -3,7 +3,7 @@ import type { ReportDetailsData } from '../../models/public/ReportDetailsData';
 export class ReportDetailsFactory {
   static default(): ReportDetailsData {
     return {
-      category: 'Corruption-Conflict of interest - Commercial',
+      category: 'Conflict of interest - Commercial',
       incidentDescription:
         'A synthetic employee may have participated in a decision involving a related party.',
       policyReference: 'Synthetic Conflict of Interest Policy',

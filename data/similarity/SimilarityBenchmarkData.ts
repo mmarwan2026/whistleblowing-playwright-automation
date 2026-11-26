@@ -13,12 +13,12 @@ export const SimilarityBaseReport: ReportData = {
 
     reporter: {
         identityType: 'anonymous',
-        reporterCategory: 'Employee'
+        relationshipToRsg: 'Employee'
     },
 
     reportDetails: {
         ...FullAnonymousReportData.reportDetails,
-        category: 'Health, Safety & Environment-Safety Protocol Breaches',
+        category: 'Other',
         incidentDescription:
             `Employee performed maintenance work in a restricted area ` +
             `without using the required personal protective equipment. ` +
@@ -31,46 +31,45 @@ export const SimilarityBaseReport: ReportData = {
         ongoing: 'No'
     },
 
-    personsInvolved: {
+    individualsInvolved: {
         canIdentify: 'Yes',
 
-        persons: [
+        individuals: [
             {
                 fullName:
                     `Ahmed Similarity ${runId}`,
 
-                position:
+                jobTitle:
                     'Maintenance Supervisor',
 
-                company:
+                companyName:
                     'Red Sea Global',
 
-                department:
+                departmentName:
                     'Maintenance',
 
-                email:
+                emailAddress:
                     `similarity.${runId}@example.com`,
 
-                phone:
+                phoneNumber:
                     '0501234567',
 
-                roleInIncident:
+                roleInReportedMatter:
                     'Victim'
             }
         ]
     },
 
-    evidence: {
-        hasSupportingEvidence: 'No'
+    supportingDocuments: {
+        hasSupportingDocuments: 'No'
     },
 
     previousReporting: {
         previouslyReported: 'No'
     },
 
-    declaration: {
-        accurateInformation: true,
-        confidentialityAcknowledged: true
+    declarationAndConsent: {
+        acknowledged: true
     }
 };
 
@@ -88,20 +87,20 @@ export const ExactDuplicateReport: ReportData = {
         ...SimilarityBaseReport.reporter
     },
 
-    personsInvolved: {
-        ...SimilarityBaseReport.personsInvolved
+    individualsInvolved: {
+        ...SimilarityBaseReport.individualsInvolved
     },
 
-    evidence: {
-        ...SimilarityBaseReport.evidence
+    supportingDocuments: {
+        ...SimilarityBaseReport.supportingDocuments
     },
 
     previousReporting: {
         ...SimilarityBaseReport.previousReporting
     },
 
-    declaration: {
-        ...SimilarityBaseReport.declaration
+    declarationAndConsent: {
+        ...SimilarityBaseReport.declarationAndConsent
     }
 };
 
@@ -135,30 +134,30 @@ export const SemanticParaphraseReport: ReportData = {
 export const DifferentPersonReport: ReportData = {
     ...SimilarityBaseReport,
 
-    personsInvolved: {
+    individualsInvolved: {
         canIdentify: 'Yes',
 
-        persons: [
+        individuals: [
             {
                 fullName:
                     `Mohamed Different ${runId}`,
 
-                position:
+                jobTitle:
                     'Finance Manager',
 
-                company:
+                companyName:
                     'Red Sea Global',
 
-                department:
+                departmentName:
                     'Finance',
 
-                email:
+                emailAddress:
                     `different.person.${runId}@example.com`,
 
-                phone:
+                phoneNumber:
                     '0509999999',
 
-                roleInIncident:
+                roleInReportedMatter:
                     'Victim'
             }
         ]
@@ -175,7 +174,7 @@ export const DifferentPersonReport: ReportData = {
 export const NoPersonReport: ReportData = {
     ...SimilarityBaseReport,
 
-    personsInvolved: {
+    individualsInvolved: {
         canIdentify: 'No'
     }
 };
@@ -192,7 +191,7 @@ export const DifferentClassificationReport: ReportData = {
 
     reportDetails: {
         ...SimilarityBaseReport.reportDetails,
-        category: 'Conflict of Interest-Nepotism/Cronyism'
+        category: 'Conflict of Interest – HR'
     },
 };
 
@@ -208,7 +207,7 @@ export const DifferentSubcategoryReport: ReportData = {
 
     reportDetails: {
         ...SimilarityBaseReport.reportDetails,
-        category: 'Financial Fraud-Procurement Fraud'
+        category: 'Fraud'
     }
 };
 
@@ -259,11 +258,11 @@ export const DifferentDescriptionReport: ReportData = {
 export const DifferentPersonNameReport: ReportData = {
     ...SimilarityBaseReport,
 
-    personsInvolved: {
+    individualsInvolved: {
         canIdentify: 'Yes',
 
-        persons:
-            SimilarityBaseReport.personsInvolved.persons?.map(
+        individuals:
+            SimilarityBaseReport.individualsInvolved.individuals?.map(
                 person => ({
                     ...person,
 
@@ -284,15 +283,15 @@ export const DifferentPersonNameReport: ReportData = {
 export const DifferentPersonEmailReport: ReportData = {
     ...SimilarityBaseReport,
 
-    personsInvolved: {
+    individualsInvolved: {
         canIdentify: 'Yes',
 
-        persons:
-            SimilarityBaseReport.personsInvolved.persons?.map(
+        individuals:
+            SimilarityBaseReport.individualsInvolved.individuals?.map(
                 person => ({
                     ...person,
 
-                    email:
+                    emailAddress:
                         `different.email.${runId}@example.com`
                 })
             )
@@ -309,15 +308,15 @@ export const DifferentPersonEmailReport: ReportData = {
 export const DifferentPersonPhoneReport: ReportData = {
     ...SimilarityBaseReport,
 
-    personsInvolved: {
+    individualsInvolved: {
         canIdentify: 'Yes',
 
-        persons:
-            SimilarityBaseReport.personsInvolved.persons?.map(
+        individuals:
+            SimilarityBaseReport.individualsInvolved.individuals?.map(
                 person => ({
                     ...person,
 
-                    phone:
+                    phoneNumber:
                         '0509999999'
                 })
             )
@@ -334,15 +333,15 @@ export const DifferentPersonPhoneReport: ReportData = {
 export const DifferentPersonPositionReport: ReportData = {
     ...SimilarityBaseReport,
 
-    personsInvolved: {
+    individualsInvolved: {
         canIdentify: 'Yes',
 
-        persons:
-            SimilarityBaseReport.personsInvolved.persons?.map(
+        individuals:
+            SimilarityBaseReport.individualsInvolved.individuals?.map(
                 person => ({
                     ...person,
 
-                    position:
+                    jobTitle:
                         'Finance Manager'
                 })
             )
@@ -359,15 +358,15 @@ export const DifferentPersonPositionReport: ReportData = {
 export const DifferentPersonCompanyReport: ReportData = {
     ...SimilarityBaseReport,
 
-    personsInvolved: {
+    individualsInvolved: {
         canIdentify: 'Yes',
 
-        persons:
-            SimilarityBaseReport.personsInvolved.persons?.map(
+        individuals:
+            SimilarityBaseReport.individualsInvolved.individuals?.map(
                 person => ({
                     ...person,
 
-                    company:
+                    companyName:
                         'Different Company'
                 })
             )
@@ -384,15 +383,15 @@ export const DifferentPersonCompanyReport: ReportData = {
 export const DifferentPersonDepartmentReport: ReportData = {
     ...SimilarityBaseReport,
 
-    personsInvolved: {
+    individualsInvolved: {
         canIdentify: 'Yes',
 
-        persons:
-            SimilarityBaseReport.personsInvolved.persons?.map(
+        individuals:
+            SimilarityBaseReport.individualsInvolved.individuals?.map(
                 person => ({
                     ...person,
 
-                    department:
+                    departmentName:
                         'Finance'
                 })
             )
@@ -409,15 +408,15 @@ export const DifferentPersonDepartmentReport: ReportData = {
 export const DifferentPersonRoleReport: ReportData = {
     ...SimilarityBaseReport,
 
-    personsInvolved: {
+    individualsInvolved: {
         canIdentify: 'Yes',
 
-        persons:
-            SimilarityBaseReport.personsInvolved.persons?.map(
+        individuals:
+            SimilarityBaseReport.individualsInvolved.individuals?.map(
                 person => ({
                     ...person,
 
-                    roleInIncident:
+                    roleInReportedMatter:
                         'Victim'
                 })
             )
@@ -434,18 +433,18 @@ export const DifferentPersonRoleReport: ReportData = {
 export const DifferentPersonContactReport: ReportData = {
     ...SimilarityBaseReport,
 
-    personsInvolved: {
+    individualsInvolved: {
         canIdentify: 'Yes',
 
-        persons:
-            SimilarityBaseReport.personsInvolved.persons?.map(
+        individuals:
+            SimilarityBaseReport.individualsInvolved.individuals?.map(
                 person => ({
                     ...person,
 
-                    email:
+                    emailAddress:
                         `different.contact.${runId}@example.com`,
 
-                    phone:
+                    phoneNumber:
                         '0508888888'
                 })
             )
@@ -462,21 +461,21 @@ export const DifferentPersonContactReport: ReportData = {
 export const DifferentPersonIdentityReport: ReportData = {
     ...SimilarityBaseReport,
 
-    personsInvolved: {
+    individualsInvolved: {
         canIdentify: 'Yes',
 
-        persons:
-            SimilarityBaseReport.personsInvolved.persons?.map(
+        individuals:
+            SimilarityBaseReport.individualsInvolved.individuals?.map(
                 person => ({
                     ...person,
 
                     fullName:
                         `Mohamed Identity ${runId}`,
 
-                    email:
+                    emailAddress:
                         `different.identity.${runId}@example.com`,
 
-                    phone:
+                    phoneNumber:
                         '0507777701'
                 })
             )
@@ -493,18 +492,18 @@ export const DifferentPersonIdentityReport: ReportData = {
 export const DifferentPersonNamePositionReport: ReportData = {
     ...SimilarityBaseReport,
 
-    personsInvolved: {
+    individualsInvolved: {
         canIdentify: 'Yes',
 
-        persons:
-            SimilarityBaseReport.personsInvolved.persons?.map(
+        individuals:
+            SimilarityBaseReport.individualsInvolved.individuals?.map(
                 person => ({
                     ...person,
 
                     fullName:
                         `Mohamed Name Position ${runId}`,
 
-                    position:
+                    jobTitle:
                         'Finance Manager'
                 })
             )
@@ -521,18 +520,18 @@ export const DifferentPersonNamePositionReport: ReportData = {
 export const DifferentPersonNameDepartmentReport: ReportData = {
     ...SimilarityBaseReport,
 
-    personsInvolved: {
+    individualsInvolved: {
         canIdentify: 'Yes',
 
-        persons:
-            SimilarityBaseReport.personsInvolved.persons?.map(
+        individuals:
+            SimilarityBaseReport.individualsInvolved.individuals?.map(
                 person => ({
                     ...person,
 
                     fullName:
                         `Mohamed Name Department ${runId}`,
 
-                    department:
+                    departmentName:
                         'Finance'
                 })
             )
@@ -549,18 +548,18 @@ export const DifferentPersonNameDepartmentReport: ReportData = {
 export const DifferentPersonPositionDepartmentReport: ReportData = {
     ...SimilarityBaseReport,
 
-    personsInvolved: {
+    individualsInvolved: {
         canIdentify: 'Yes',
 
-        persons:
-            SimilarityBaseReport.personsInvolved.persons?.map(
+        individuals:
+            SimilarityBaseReport.individualsInvolved.individuals?.map(
                 person => ({
                     ...person,
 
-                    position:
+                    jobTitle:
                         'Finance Manager',
 
-                    department:
+                    departmentName:
                         'Finance'
                 })
             )
@@ -577,21 +576,21 @@ export const DifferentPersonPositionDepartmentReport: ReportData = {
 export const DifferentPersonEmploymentReport: ReportData = {
     ...SimilarityBaseReport,
 
-    personsInvolved: {
+    individualsInvolved: {
         canIdentify: 'Yes',
 
-        persons:
-            SimilarityBaseReport.personsInvolved.persons?.map(
+        individuals:
+            SimilarityBaseReport.individualsInvolved.individuals?.map(
                 person => ({
                     ...person,
 
-                    position:
+                    jobTitle:
                         'Finance Manager',
 
-                    company:
+                    companyName:
                         'Different Company',
 
-                    department:
+                    departmentName:
                         'Finance'
                 })
             )
@@ -608,21 +607,21 @@ export const DifferentPersonEmploymentReport: ReportData = {
 export const DifferentPersonNamePositionDepartmentReport: ReportData = {
     ...SimilarityBaseReport,
 
-    personsInvolved: {
+    individualsInvolved: {
         canIdentify: 'Yes',
 
-        persons:
-            SimilarityBaseReport.personsInvolved.persons?.map(
+        individuals:
+            SimilarityBaseReport.individualsInvolved.individuals?.map(
                 person => ({
                     ...person,
 
                     fullName:
                         `Mohamed NPD ${runId}`,
 
-                    position:
+                    jobTitle:
                         'Finance Manager',
 
-                    department:
+                    departmentName:
                         'Finance'
                 })
             )
@@ -639,24 +638,24 @@ export const DifferentPersonNamePositionDepartmentReport: ReportData = {
 export const DifferentPersonProfileReport: ReportData = {
     ...SimilarityBaseReport,
 
-    personsInvolved: {
+    individualsInvolved: {
         canIdentify: 'Yes',
 
-        persons:
-            SimilarityBaseReport.personsInvolved.persons?.map(
+        individuals:
+            SimilarityBaseReport.individualsInvolved.individuals?.map(
                 person => ({
                     ...person,
 
                     fullName:
                         `Mohamed Profile ${runId}`,
 
-                    position:
+                    jobTitle:
                         'Finance Manager',
 
-                    company:
+                    companyName:
                         'Different Company',
 
-                    department:
+                    departmentName:
                         'Finance'
                 })
             )
@@ -677,33 +676,33 @@ export const DifferentPersonProfileReport: ReportData = {
 export const CompletelyDifferentPersonReport: ReportData = {
     ...SimilarityBaseReport,
 
-    personsInvolved: {
+    individualsInvolved: {
         canIdentify: 'Yes',
 
-        persons:
-            SimilarityBaseReport.personsInvolved.persons?.map(
+        individuals:
+            SimilarityBaseReport.individualsInvolved.individuals?.map(
                 person => ({
                     ...person,
 
                     fullName:
                         `Completely Different ${runId}`,
 
-                    position:
+                    jobTitle:
                         'Procurement Specialist',
 
-                    company:
+                    companyName:
                         'Different Company',
 
-                    department:
+                    departmentName:
                         'Procurement',
 
-                    email:
+                    emailAddress:
                         `completely.different.${runId}@example.com`,
 
-                    phone:
+                    phoneNumber:
                         '0507777799',
 
-                    roleInIncident:
+                    roleInReportedMatter:
                         'Victim'
                 })
             )
@@ -728,33 +727,33 @@ export const CompletelyDifferentPersonReport: ReportData = {
 export const NoSharedPersonTokensReport: ReportData = {
     ...SimilarityBaseReport,
 
-    personsInvolved: {
+    individualsInvolved: {
         canIdentify: 'Yes',
 
-        persons:
-            SimilarityBaseReport.personsInvolved.persons?.map(
+        individuals:
+            SimilarityBaseReport.individualsInvolved.individuals?.map(
                 person => ({
                     ...person,
 
                     fullName:
                         'Omar Khaled Hassan',
 
-                    position:
+                    jobTitle:
                         'Procurement Specialist',
 
-                    company:
+                    companyName:
                         'Different Company',
 
-                    department:
+                    departmentName:
                         'Procurement',
 
-                    email:
+                    emailAddress:
                         `omar.khaled.${runId}@different-example.com`,
 
-                    phone:
+                    phoneNumber:
                         '0558764321',
 
-                    roleInIncident:
+                    roleInReportedMatter:
                         'Victim'
                 })
             )
@@ -772,7 +771,7 @@ export const UnrelatedReport: ReportData = {
 
     reportDetails: {
         ...SimilarityBaseReport.reportDetails,
-        category: 'Conflict of Interest-Nepotism/Cronyism',
+        category: 'Conflict of Interest – HR',
         incidentDescription:
             `An employee may have participated in a business decision ` +
             `involving a related party. Test ${runId}.`,
@@ -781,30 +780,30 @@ export const UnrelatedReport: ReportData = {
         location: 'Corporate Office'
     },
 
-    personsInvolved: {
+    individualsInvolved: {
         canIdentify: 'Yes',
 
-        persons: [
+        individuals: [
             {
                 fullName:
                     `Different Person ${runId}`,
 
-                position:
+                jobTitle:
                     'Procurement Specialist',
 
-                company:
+                companyName:
                     'Different Company',
 
-                department:
+                departmentName:
                     'Procurement',
 
-                email:
+                emailAddress:
                     `unrelated.${runId}@example.com`,
 
-                phone:
+                phoneNumber:
                     '0507777777',
 
-                roleInIncident:
+                roleInReportedMatter:
                     'Victim'
             }
         ]
@@ -818,27 +817,27 @@ export const UnrelatedReport: ReportData = {
 export const ExactNameOnlyReport: ReportData = {
     ...SimilarityBaseReport,
 
-    personsInvolved: {
+    individualsInvolved: {
         canIdentify: 'Yes',
 
-        persons:
-            SimilarityBaseReport.personsInvolved.persons?.map(
+        individuals:
+            SimilarityBaseReport.individualsInvolved.individuals?.map(
                 person => ({
                     ...person,
 
                     // Same name as the base report
                     fullName: person.fullName,
 
-                    position: 'Procurement Specialist',
-                    company: 'Different Company',
-                    department: 'Procurement',
+                    jobTitle: 'Procurement Specialist',
+                    companyName: 'Different Company',
+                    departmentName: 'Procurement',
 
-                    email:
+                    emailAddress:
                         `name.only.${runId}@different-example.com`,
 
-                    phone: '0558764321',
+                    phoneNumber: '0558764321',
 
-                    roleInIncident:
+                    roleInReportedMatter:
                         'Victim'
                 })
             )
@@ -854,24 +853,24 @@ export const ExactNameOnlyReport: ReportData = {
 export const ExactEmailOnlyReport: ReportData = {
     ...SimilarityBaseReport,
 
-    personsInvolved: {
+    individualsInvolved: {
         canIdentify: 'Yes',
 
-        persons: SimilarityBaseReport.personsInvolved.persons?.map(
+        individuals: SimilarityBaseReport.individualsInvolved.individuals?.map(
             person => ({
                 ...person,
 
                 fullName: 'Omar Khaled Hassan',
-                position: 'Procurement Specialist',
-                company: 'Different Company',
-                department: 'Procurement',
+                jobTitle: 'Procurement Specialist',
+                companyName: 'Different Company',
+                departmentName: 'Procurement',
 
                 // ONLY matching field
-                email: person.email,
+                emailAddress: person.emailAddress,
 
-                phone: '0558764321',
+                phoneNumber: '0558764321',
 
-                roleInIncident:
+                roleInReportedMatter:
                     'Victim'
             })
         )
@@ -888,25 +887,25 @@ export const ExactEmailOnlyReport: ReportData = {
 export const ExactPhoneOnlyReport: ReportData = {
     ...SimilarityBaseReport,
 
-    personsInvolved: {
+    individualsInvolved: {
         canIdentify: 'Yes',
 
-        persons: SimilarityBaseReport.personsInvolved.persons?.map(
+        individuals: SimilarityBaseReport.individualsInvolved.individuals?.map(
             person => ({
                 ...person,
 
                 fullName: 'Youssef Mahmoud Ali',
-                position: 'Procurement Specialist',
-                company: 'Different Company',
-                department: 'Procurement',
+                jobTitle: 'Procurement Specialist',
+                companyName: 'Different Company',
+                departmentName: 'Procurement',
 
-                email:
+                emailAddress:
                     `phone.only.${runId}@different-example.com`,
 
                 // ONLY matching field
-                phone: person.phone,
+                phoneNumber: person.phoneNumber,
 
-                roleInIncident:
+                roleInReportedMatter:
                     'Victim'
             })
         )
@@ -923,27 +922,27 @@ export const ExactPhoneOnlyReport: ReportData = {
 export const ExactPositionOnlyReport: ReportData = {
     ...SimilarityBaseReport,
 
-    personsInvolved: {
+    individualsInvolved: {
         canIdentify: 'Yes',
 
-        persons: SimilarityBaseReport.personsInvolved.persons?.map(
+        individuals: SimilarityBaseReport.individualsInvolved.individuals?.map(
             person => ({
                 ...person,
 
                 fullName: 'Khaled Mahmoud Ibrahim',
 
                 // ONLY matching field
-                position: person.position,
+                jobTitle: person.jobTitle,
 
-                company: 'Different Company',
-                department: 'Procurement',
+                companyName: 'Different Company',
+                departmentName: 'Procurement',
 
-                email:
+                emailAddress:
                     `position.only.${runId}@different-example.com`,
 
-                phone: '0558764322',
+                phoneNumber: '0558764322',
 
-                roleInIncident:
+                roleInReportedMatter:
                     'Victim'
             })
         )
@@ -960,27 +959,27 @@ export const ExactPositionOnlyReport: ReportData = {
 export const ExactCompanyOnlyReport: ReportData = {
     ...SimilarityBaseReport,
 
-    personsInvolved: {
+    individualsInvolved: {
         canIdentify: 'Yes',
 
-        persons: SimilarityBaseReport.personsInvolved.persons?.map(
+        individuals: SimilarityBaseReport.individualsInvolved.individuals?.map(
             person => ({
                 ...person,
 
                 fullName: 'Mostafa Hassan Ibrahim',
-                position: 'Procurement Specialist',
+                jobTitle: 'Procurement Specialist',
 
                 // ONLY matching field
-                company: person.company,
+                companyName: person.companyName,
 
-                department: 'Procurement',
+                departmentName: 'Procurement',
 
-                email:
+                emailAddress:
                     `company.only.${runId}@different-example.com`,
 
-                phone: '0558764323',
+                phoneNumber: '0558764323',
 
-                roleInIncident:
+                roleInReportedMatter:
                     'Victim'
             })
         )
@@ -997,26 +996,26 @@ export const ExactCompanyOnlyReport: ReportData = {
 export const ExactDepartmentOnlyReport: ReportData = {
     ...SimilarityBaseReport,
 
-    personsInvolved: {
+    individualsInvolved: {
         canIdentify: 'Yes',
 
-        persons: SimilarityBaseReport.personsInvolved.persons?.map(
+        individuals: SimilarityBaseReport.individualsInvolved.individuals?.map(
             person => ({
                 ...person,
 
                 fullName: 'Tarek Mahmoud Hassan',
-                position: 'Procurement Specialist',
-                company: 'Different Company',
+                jobTitle: 'Procurement Specialist',
+                companyName: 'Different Company',
 
                 // ONLY matching field
-                department: person.department,
+                departmentName: person.departmentName,
 
-                email:
+                emailAddress:
                     `department.only.${runId}@different-example.com`,
 
-                phone: '0558764324',
+                phoneNumber: '0558764324',
 
-                roleInIncident:
+                roleInReportedMatter:
                     'Victim'
             })
         )
@@ -1033,25 +1032,25 @@ export const ExactDepartmentOnlyReport: ReportData = {
 export const ExactRoleOnlyReport: ReportData = {
     ...SimilarityBaseReport,
 
-    personsInvolved: {
+    individualsInvolved: {
         canIdentify: 'Yes',
 
-        persons: SimilarityBaseReport.personsInvolved.persons?.map(
+        individuals: SimilarityBaseReport.individualsInvolved.individuals?.map(
             person => ({
                 ...person,
 
                 fullName: 'Mahmoud Ibrahim Hassan',
-                position: 'Procurement Specialist',
-                company: 'Different Company',
-                department: 'Procurement',
+                jobTitle: 'Procurement Specialist',
+                companyName: 'Different Company',
+                departmentName: 'Procurement',
 
-                email:
+                emailAddress:
                     `role.only.${runId}@different-example.com`,
 
-                phone: '0558764325',
+                phoneNumber: '0558764325',
 
                 // ONLY matching field
-                roleInIncident: person.roleInIncident
+                roleInReportedMatter: person.roleInReportedMatter
             })
         )
     }

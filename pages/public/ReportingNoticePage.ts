@@ -6,33 +6,34 @@ export class ReportingNoticePage {
   async verifyLoaded() {
     await expect(
       this.page.getByRole('heading', {
-        name: 'Reporting & Confidentiality Notice',
-        level: 1
+      name: 'Reporting & Confidentiality Notice',
+      level: 1
       })
     ).toBeVisible();
 
     await expect(
       this.page.getByRole('button', {
-        name: /^(?:Confirm and continue|Agree and Continue)$/
+        name: 'Agree and Continue'
       })
     ).toBeVisible();
 
     await expect(
-      this.page.getByRole('link', { name: 'Cancel' })
+      this.page.getByRole('link', { name: /^(Back|Cancel)$/ })
     ).toBeVisible();
   }
 
   async next() {
-    await this.page
-      .getByRole('button', {
-        name: /^(?:Confirm and continue|Agree and Continue)$/
-      })
-      .click();
+    const reporterInfo = this.page.getByRole('heading', { name: 'Reporter Information', level: 2 });
+    await expect(async () => {
+      if (await reporterInfo.isVisible()) return;
+      await this.page.getByRole('button', { name: 'Agree and Continue' }).click();
+      await expect(reporterInfo).toBeVisible({ timeout: 4_000 });
+    }).toPass({ timeout: 20_000, intervals: [1_000, 2_000] });
   }
 
   async cancel() {
     await this.page
-      .getByRole('link', { name: 'Cancel' })
+      .getByRole('link', { name: /^(Back|Cancel)$/ })
       .click();
   }
 }

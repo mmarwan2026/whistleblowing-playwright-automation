@@ -1,0 +1,20 @@
+WHISTLEBLOWING INCIDENT REPORT
+
+Report Reference: WB-2026-001
+Report Date: 14 November 2026
+Subject: Potential procurement policy violation
+
+Incident Details:
+A reporter raised concerns about a supplier selection process in which required competitive quotations were allegedly not obtained. The reporter observed that a purchase request was approved before the supporting evaluation was completed.
+
+Potential Impact:
+The incident may expose the organization to financial loss, conflicts of interest, and noncompliance with procurement policies.
+
+Recommended Actions:
+Review purchase approvals, supplier quotations, and relevant correspondence. Assign an independent investigator and document the findings.
+
+Note: This is fictional sample data for AI summarization testing.
+Synthetic QA supporting document.
+This fictional report describes a potential procurement conflict of interest.
+Review purchase approvals and supporting records to corroborate the allegation.
+No real individuals or incidents are represented in this test fixture.

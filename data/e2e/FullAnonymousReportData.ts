@@ -4,39 +4,44 @@ import type { ReportData } from '../../models/public/ReportData';
 export const FullAnonymousReportData: ReportData = {
     reporter: {
         identityType: 'anonymous',
-        reporterCategory: 'Employee'
+        relationshipToRsg: 'Employee'
     },
 
     reportDetails: {
-        category: 'Corruption-Conflict of interest - Commercial',
+        category: 'Conflict of interest - Commercial',
         incidentDescription:
-            'Synthetic validation report describing a safety protocol concern at a test location.',
-        policyReference: 'Synthetic Health and Safety Policy',
+            'Synthetic QA report: a procurement employee participated in a supplier selection without disclosing a personal relationship with the supplier owner.',
+        policyReference: 'Synthetic Conflict of Interest Policy, supplier relationship disclosure requirements.',
         awarenessMethod:
-            'Observed directly during synthetic automation validation.',
-        location: 'Synthetic Test Site',
+            'Reviewed synthetic supplier evaluation records and observed the selection meeting during QA validation.',
+        location: 'Synthetic Procurement Office',
         incidentDate: '2026-09-01',
         ongoing: 'No'
     },
 
-    personsInvolved: {
+    individualsInvolved: {
         canIdentify: 'Yes',
-        persons: [
+        involvesInternalAuditTeam: false,
+        individuals: [
             {
                 fullName: 'Synthetic Alleged Perpetrator',
-                position: 'Synthetic Maintenance Supervisor',
-                company: 'Synthetic Test Company',
-                department: 'Synthetic Operations',
-                email: 'alleged.perpetrator@example.test',
-                phone: '0500000000',
-                roleInIncident: 'Alleged Perpetrator'
+                jobTitle: 'Synthetic Procurement Manager',
+                companyName: 'Synthetic Test Company',
+                departmentName: 'Synthetic Procurement',
+                emailAddress: 'alleged.perpetrator@example.test',
+                phoneNumber: '0500000000',
+                countryCode: '+966',
+                roleInReportedMatter: 'Alleged Perpetrator'
             },
             {
                 fullName: 'Synthetic Witness',
-                position: 'Safety Specialist',
-                company: 'Synthetic Test Company',
-                department: 'Health and Safety',
-                roleInIncident: 'Witness'
+                jobTitle: 'Synthetic Procurement Analyst',
+                companyName: 'Synthetic Test Company',
+                departmentName: 'Synthetic Procurement',
+                emailAddress: 'witness@example.test',
+                phoneNumber: '0500000001',
+                countryCode: '+966',
+                roleInReportedMatter: 'Witness'
             }
         ]
     },
@@ -46,13 +51,14 @@ export const FullAnonymousReportData: ReportData = {
         entities: [
             {
                 entityName: 'Synthetic Test Company',
+                relationshipToReportedMatter: 'Subject of the Report',
             },
         ],
     },
 
-    evidence: {
-        hasSupportingEvidence: 'Yes',
-        filePaths: ['test-data/files/validevidence.pdf'],
+    supportingDocuments: {
+        hasSupportingDocuments: 'Yes',
+        filePaths: ['data/files/AI_Summary_Valid_PDF.pdf'],
         fileDescriptions: [
             'Synthetic supporting document used to validate the evidence upload flow.'
         ]
@@ -65,9 +71,8 @@ export const FullAnonymousReportData: ReportData = {
         reportingDate: '2026-08-01'
     },
 
-    declaration: {
-        accurateInformation: true,
-        confidentialityAcknowledged: true
+    declarationAndConsent: {
+        acknowledged: true
     }
 };
 
@@ -78,14 +83,14 @@ export const FullAnonymousAnotherChannelReportData: ReportData = {
         reportingChannel: 'anotherChannel',
         reportingChannelType: 'Email',
         reportedToDepartment: 'Synthetic Compliance',
-        hasSystemReference: 'Yes',
-        referenceNumber: 'SYN1-PRV2-001A',
         outcomeIfKnown: 'Synthetic review completed with corrective action tracked.',
-        firstName: 'Synthetic Previous',
-        lastName: 'Reporter',
-        positionDepartment: 'Synthetic Compliance',
-        previousReporterCompany: 'Synthetic Previous Company',
-        previousReporterDepartment: 'Synthetic Compliance'
+        fullName: 'Synthetic Previous Reporter',
+        jobTitle: 'Synthetic Compliance Officer',
+        companyName: 'Synthetic Previous Company',
+        departmentName: 'Synthetic Compliance',
+        countryCode: '+966',
+        phoneNumber: '0500000002',
+        emailAddress: 'previous.recipient@example.test'
     }
 };
 

@@ -7,27 +7,27 @@ export class SubmissionSuccessPage {
   async expectSuccess(): Promise<void> {
     await expect(
       this.page.getByRole('heading', {
-        name: 'Thank You',
+        name: 'Report Submitted Successfully',
         level: 1
       })
     ).toBeVisible();
 
     await expect(
-      this.page.getByText('Your report has been submitted successfully.', {
+      this.page.getByText('Save or download the credentials below before leaving this page.', {
         exact: true
       })
     ).toBeVisible();
 
     await expect(
       this.page.getByRole('button', {
-        name: 'Download Reference Number and Access Code',
+        name: 'Download Credentials',
         exact: true
       })
     ).toBeVisible();
 
     await expect(
       this.page.getByRole('button', {
-        name: 'Copy Reference & Access Code',
+        name: 'Copy Credentials',
         exact: true
       })
     ).toBeVisible();

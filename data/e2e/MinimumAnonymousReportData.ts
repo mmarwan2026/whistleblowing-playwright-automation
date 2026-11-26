@@ -3,10 +3,10 @@ import type { SubmissionReportData } from './SubmissionReportData';
 export const MinimumAnonymousReportData: SubmissionReportData = {
   reporter: {
     identityType: 'anonymous',
-    reporterCategory: 'Employee'
+    relationshipToRsg: 'Employee'
   },
   reportDetails: {
-    category: 'Corruption-Conflict of interest - Commercial',
+    category: 'Conflict of interest - Commercial',
     incidentDescription:
       'A synthetic employee may have participated in a decision involving a related party.',
     awarenessMethod:
@@ -14,10 +14,10 @@ export const MinimumAnonymousReportData: SubmissionReportData = {
     incidentDate: '2026-10-19',
     ongoing: 'No'
   },
-  personsInvolved: { canIdentify: 'No' },
+  individualsInvolved: { canIdentify: 'No' },
   entitiesInvolved: {
     canIdentify: 'No',
   },
-  evidence: { hasSupportingEvidence: 'No' },
+  supportingDocuments: { hasSupportingDocuments: 'No' },
   previousReporting: { previouslyReported: 'No' }
 };

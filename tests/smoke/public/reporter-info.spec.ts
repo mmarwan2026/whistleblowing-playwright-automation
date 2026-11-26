@@ -1,15 +1,36 @@
-import {
-  test,
-  expect
-} from '@playwright/test';
+import { expect, Page, test } from '@playwright/test';
+import { ReportingNoticePage } from '../../../pages/public/ReportingNoticePage';
+import { SubmitReportPage } from '../../../pages/public/submit-report/SubmitReportPage';
 
-import {
-  SubmitReportPage
-} from '../../../pages/public/submit-report/SubmitReportPage';
+test.describe.configure({ mode: 'serial' });
 
-import {
-  ReportingNoticePage
-} from '../../../pages/public/ReportingNoticePage';
+async function assertReporterInfoStaticText(
+  page: Page,
+  identifiedFields = false
+) {
+  await expect(page.getByRole('heading', {
+    name: 'Reporter Information',
+    level: 2
+  })).toBeVisible();
+
+  await expect(page.getByRole('checkbox', {
+    name: "I do not wish to disclose my identity and would like to remain anonymous."
+  })).toBeVisible();
+
+  await expect(page.getByText('How would you like us to contact you? You may select one or both contact methods.', {
+    exact: false
+  }).last()).toBeVisible();
+
+  if (identifiedFields) {
+    for (const text of ['First Name', 'Last Name', 'Company', 'Department', 'Position']) {
+      await expect(page.getByText(text, { exact: false }).first()).toBeVisible();
+    }
+
+    await expect(page.locator('#company')).toHaveAttribute('title', 'Enter the full company name. Do not use acronyms.');
+    await expect(page.locator('#department')).toHaveAttribute('title', 'Enter the full department name. Do not use acronyms.');
+    await expect(page.locator('#position')).toHaveAttribute('title', 'Enter your full job title. Do not use acronyms.');
+  }
+}
 
 
 // ============================================================
@@ -50,10 +71,11 @@ test(
     // --------------------------------------------------------
 
     await submit.reporterInfo.verifyLoaded();
+    await assertReporterInfoStaticText(page);
 
     await submit.reporterInfo.fill({
       identityType: 'anonymous',
-      reporterCategory: 'Employee'
+      relationshipToRsg: 'Employee'
     });
 
     await submit.reporterInfo.next();
@@ -93,6 +115,7 @@ test(
     await notice.next();
 
     await submit.reporterInfo.verifyLoaded();
+    await assertReporterInfoStaticText(page);
 
     await submit.reporterInfo.fill({
       identityType: 'identified',
@@ -108,12 +131,17 @@ test(
       position:
         'QA Engineer',
 
-      mobile:
-        '0500000000',
+      phoneNumber:
+        '+201000000000',
 
-      email:
+      countryCode:
+        '+20',
+
+      emailAddress:
         'qa.automation@example.com'
     });
+
+    await assertReporterInfoStaticText(page, true);
 
     await submit.reporterInfo.next();
 
@@ -156,6 +184,7 @@ test(
     // --------------------------------------------------------
 
     await submit.reporterInfo.verifyLoaded();
+    await assertReporterInfoStaticText(page);
 
     // Select Anonymous
     await submit.reporterInfo.selectAnonymous();
@@ -169,7 +198,7 @@ test(
 
     const reporterCategory =
       page.getByRole('combobox', {
-        name: 'Reporter Category'
+        name: /^Your Relationship to RSG/
       });
 
     await expect(
@@ -213,6 +242,7 @@ test(
     await notice.next();
 
     await submit.reporterInfo.verifyLoaded();
+    await assertReporterInfoStaticText(page);
 
     // --------------------------------------------------------
     // Identity intentionally NOT selected
@@ -222,7 +252,7 @@ test(
     await submit.reporterInfo.next();
 
     await expect(page.getByRole('checkbox', {
-      name: "I Don't Wish to Disclose My Identity and Would Like to Stay Anonymous"
+      name: "I do not wish to disclose my identity and would like to remain anonymous."
     })).not.toBeChecked();
 
     // --------------------------------------------------------
@@ -245,7 +275,7 @@ test(
 // ============================================================
 
 test(
-  'TC-005 | Back button is disabled on Reporter Info first step @regression @navigation @public @intake',
+  'TC-005 | Reporter Information first step has no Previous control @regression @navigation @public @intake',
   async ({ page }) => {
 
     const submit =
@@ -260,6 +290,7 @@ test(
     await notice.next();
 
     await submit.reporterInfo.verifyLoaded();
+    await assertReporterInfoStaticText(page);
 
     // --------------------------------------------------------
     // Back button
@@ -267,16 +298,12 @@ test(
 
     const backButton =
       page.getByRole('button', {
-        name: 'Back'
+        name: /^(Back|Previous)$/
       });
 
     await expect(
       backButton
-    ).toBeVisible();
-
-    await expect(
-      backButton
-    ).toBeDisabled();
+    ).toHaveCount(0);
 
     // --------------------------------------------------------
     // Still Reporter Info
@@ -313,6 +340,7 @@ test(
     await notice.next();
 
     await submit.reporterInfo.verifyLoaded();
+    await assertReporterInfoStaticText(page);
 
     // --------------------------------------------------------
     // Quick Exit
@@ -320,7 +348,7 @@ test(
 
     const quickExit =
       page.getByRole('button', {
-        name: 'QUICK EXIT'
+        name: 'Click to leave this page instantly. Use if you need to hide your activity quickly.'
       });
 
     await expect(
@@ -346,12 +374,12 @@ test(
 
 
 // ============================================================
-// TC-006A
+// TC-007
 // Identified Reporter Mandatory Fields
 // ============================================================
 
 test(
-  'TC-006A | Identified reporter requires mandatory fields @regression @validation @public @intake',
+  'TC-007 | Identified reporter requires mandatory fields @regression @validation @public @intake',
   async ({ page }) => {
 
     const submit =
@@ -366,12 +394,14 @@ test(
     await notice.next();
 
     await submit.reporterInfo.verifyLoaded();
+    await assertReporterInfoStaticText(page);
 
     // --------------------------------------------------------
     // Select Identified
     // --------------------------------------------------------
 
     await submit.reporterInfo.selectIdentified();
+    await assertReporterInfoStaticText(page, true);
 
     // --------------------------------------------------------
     // Leave identified reporter fields empty

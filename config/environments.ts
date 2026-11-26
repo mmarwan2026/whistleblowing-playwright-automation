@@ -11,18 +11,20 @@ function normalizeUrl(url: string): string {
 }
 
 export function getEnvironment(): EnvironmentConfig {
-  const name = process.env.TEST_ENV?.trim() || 'aura';
+  const name = process.env.TEST_ENV?.trim().toLowerCase() || 'qa';
+  const prefix = name.toUpperCase();
 
-  const publicUrl = process.env.BASE_URL?.trim();
-  const staffUrl = process.env.STAFF_URL?.trim();
+  const publicUrl = process.env[`${prefix}_BASE_URL`]?.trim() || process.env.BASE_URL?.trim();
+  const staffUrl = process.env[`${prefix}_STAFF_URL`]?.trim() || process.env.STAFF_URL?.trim();
 
   if (!publicUrl) {
-    throw new Error('BASE_URL is required in .env');
+    throw new Error(`${prefix}_BASE_URL or BASE_URL is required in .env`);
   }
 
   if (!staffUrl) {
-    throw new Error('STAFF_URL is required in .env');
+    throw new Error(`${prefix}_STAFF_URL or STAFF_URL is required in .env`);
   }
+
 
   return {
     name,

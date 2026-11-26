@@ -1,0 +1,3 @@
+﻿Case ID,Date,Location,Allegation,Evidence,Status
+CSV-001,2026-11-02,Warehouse A,Inventory was removed without authorization.,Stock ledger discrepancy: 24 units,Pending review
+CSV-002,2026-11-04,Warehouse A,Supervisor requested an undocumented stock adjustment.,Email and inventory audit log,Unverified

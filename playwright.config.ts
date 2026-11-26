@@ -1,5 +1,8 @@
 import 'dotenv/config';
 import { defineConfig, devices } from '@playwright/test';
+import { getEnvironment } from './config/environments';
+
+const environment = getEnvironment();
 
 export default defineConfig({
   testDir: './tests',
@@ -12,14 +15,14 @@ export default defineConfig({
     timeout: 10_000
   },
   reporter: [
-    ['list'],
+    ['./reporters/workflowReporter.ts'],
     ['html', { outputFolder: 'playwright-report', open: 'never' }],
     ...(process.env.CI
       ? [['junit', { outputFile: 'test-results/junit.xml' }] as const]
       : [])
   ],
   use: {
-    baseURL: process.env.BASE_URL,
+    baseURL: environment.publicUrl,
     trace: process.env.CI ? 'on-first-retry' : 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',

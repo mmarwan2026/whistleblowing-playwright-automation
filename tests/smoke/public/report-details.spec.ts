@@ -1,12 +1,14 @@
 import { expect, test } from '@playwright/test';
 import { ReportDetailsFactory } from '../../../data/factories/ReportDetailsFactory';
-import { openIntakeStep } from './support/openIntakeStep';
+import { openIntakeStep } from '../../../helpers/public/openIntakeStep';
+
+test.describe.configure({ mode: 'serial' });
 
 test.describe('Report Details @public @intake', () => {
   test('TC-007 | Current category and mandatory fields are displayed @smoke @public @intake', async ({ page }) => {
     const submit = await openIntakeStep(page, 'reportDetails');
     await submit.reportDetails.verifyLoaded();
-    await expect(page.locator('select[name="subcategory"]')).toBeVisible();
+    await expect(page.locator('button#subcategory')).toBeVisible();
     await expect(page.locator('#incidentdate')).toBeVisible();
   });
 
@@ -19,16 +21,17 @@ test.describe('Report Details @public @intake', () => {
 
   test('TC-009 | Current category options can be selected @regression @public @intake', async ({ page }) => {
     await openIntakeStep(page, 'reportDetails');
-    const category = page.locator('select[name="subcategory"]');
-    await category.selectOption({ label: ReportDetailsFactory.default().category });
-    await expect(category).toHaveValue(ReportDetailsFactory.default().category);
+    const category = page.locator('button#subcategory');
+    await category.click();
+    await page.locator('[role="option"]').filter({ hasText: ReportDetailsFactory.default().category }).click();
+    await expect(category).toContainText(ReportDetailsFactory.default().category);
   });
 
-  test('TC-010 | Valid Report Details continue to Person(s) Involved @smoke @public @intake', async ({ page }) => {
+  test('TC-010 | Valid Report Details continue to Individuals Involved @smoke @public @intake', async ({ page }) => {
     const submit = await openIntakeStep(page, 'reportDetails');
     await submit.reportDetails.fill(ReportDetailsFactory.default());
     await submit.reportDetails.next();
-    await submit.personsInvolved.verifyLoaded();
+    await submit.individualsInvolved.verifyLoaded();
   });
 
   test('TC-011 | Description persists after Back navigation @regression @navigation @public @intake', async ({ page }) => {
@@ -36,7 +39,7 @@ test.describe('Report Details @public @intake', () => {
     const details = ReportDetailsFactory.default();
     await submit.reportDetails.fill(details);
     await submit.reportDetails.next();
-    await submit.personsInvolved.back();
+    await submit.individualsInvolved.back();
     await expect(page.locator('#incidentdescrip')).toHaveValue(details.incidentDescription);
   });
 
@@ -59,7 +62,7 @@ test.describe('Report Details @public @intake', () => {
 
   test('TC-019 | All ongoing values can be selected @regression @conditional @public @intake', async ({ page }) => {
     const submit = await openIntakeStep(page, 'reportDetails');
-    for (const ongoing of ['Yes', 'No', 'Unknown'] as const) {
+    for (const ongoing of ['Yes', 'No', 'Unsure'] as const) {
       await submit.reportDetails.fill({ ...ReportDetailsFactory.default(), ongoing });
       await expect(page.getByRole('radio', { name: ongoing, exact: true })).toBeChecked();
     }
@@ -70,8 +73,8 @@ test.describe('Report Details @public @intake', () => {
     const details = { ...ReportDetailsFactory.default(), ongoing: 'Yes' as const };
     await submit.reportDetails.fill(details);
     await submit.reportDetails.next();
-    await submit.personsInvolved.back();
-    await expect(page.locator('select[name="subcategory"]')).toHaveValue(details.category);
+    await submit.individualsInvolved.back();
+    await expect(page.locator('button#subcategory')).toContainText(details.category);
     await expect(page.getByRole('radio', { name: 'Yes', exact: true })).toBeChecked();
   });
 });

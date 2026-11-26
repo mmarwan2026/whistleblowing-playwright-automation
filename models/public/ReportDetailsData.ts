@@ -1,5 +1,4 @@
-export type ExactDateAnswer = 'Yes' | 'No';
-export type OngoingAnswer = 'Yes' | 'No' | 'Unknown';
+export type OngoingAnswer = 'Yes' | 'No' | 'Unsure';
 
 /** Data captured by the current public Report Details step. */
 export interface ReportDetailsData {

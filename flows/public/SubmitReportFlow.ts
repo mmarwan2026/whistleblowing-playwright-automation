@@ -11,12 +11,9 @@ import {
 export type SubmitReportTargetStep =
   | 'reporterInfo'
   | 'reportDetails'
-  | 'classification'
-  | 'allegation'
-  | 'personsInvolved'
+  | 'individualsInvolved'
   | 'entitiesInvolved'
-  | 'witnesses'
-  | 'evidence'
+  | 'supportingDocuments'
   | 'previousReporting';
 
 export class SubmitReportFlow {
@@ -45,18 +42,19 @@ export class SubmitReportFlow {
       company: 'Synthetic Test Company',
       department: 'Synthetic Quality Assurance',
       position: 'Synthetic QA Engineer',
-      mobile: '+966500000002',
-      email: 'flow.reporter@example.test'
+      phoneNumber: '+201000000002',
+      countryCode: '+20',
+      emailAddress: 'flow.reporter@example.test'
     });
 
     await this.submit.reporterInfo.next();
     await this.submit.reportDetails.verifyLoaded();
   }
 
-  async completeValidClassification(): Promise<void> {
+  async completeValidReportDetails(): Promise<void> {
     await this.submit.reportDetails.verifyLoaded();
     await this.submit.reportDetails.fill({
-      category: 'Conflict of Interest-Nepotism/Cronyism',
+      category: 'Conflict of interest - Commercial',
       incidentDescription: 'Synthetic flow validation report.',
       policyReference: 'Synthetic policy reference',
       awarenessMethod: 'Synthetic automation validation.',
@@ -67,29 +65,25 @@ export class SubmitReportFlow {
     await this.submit.reportDetails.next();
   }
 
-  async completeValidAllegation(): Promise<void> {
-    await this.submit.personsInvolved.verifyLoaded();
-  }
+  async completeValidIndividualsInvolved(): Promise<void> {
+    await this.submit.individualsInvolved.verifyLoaded();
 
-  async completeValidPersonsInvolved(): Promise<void> {
-    await this.submit.personsInvolved.verifyLoaded();
-
-    await this.submit.personsInvolved.fill({
+    await this.submit.individualsInvolved.fill({
       canIdentify: 'Yes',
-      persons: [
+      individuals: [
         {
           fullName: 'Synthetic Involved Person',
-          position: 'Synthetic Manager',
-          company: 'Synthetic Test Company',
-          department: 'Synthetic Department',
-          email: 'involved.person@example.test',
-          phone: '0500000003',
-          roleInIncident: 'Victim'
+          jobTitle: 'Synthetic Manager',
+          companyName: 'Synthetic Test Company',
+          departmentName: 'Synthetic Department',
+          emailAddress: 'involved.person@example.test',
+          phoneNumber: '0500000003',
+          roleInReportedMatter: 'Victim'
         }
       ]
     });
 
-    await this.submit.personsInvolved.next();
+    await this.submit.individualsInvolved.next();
     await this.submit.entitiesInvolved.verifyLoaded();
   }
 
@@ -100,17 +94,18 @@ export class SubmitReportFlow {
     await this.submit.previousReporting.verifyLoaded();
   }
 
-  async completeValidWitnesses(): Promise<void> {
-    // Witnesses are now represented by the Person(s) Involved grid.
-    await this.completeValidEntitiesInvolved();
-    await this.submit.evidence.verifyLoaded();
+  async completeValidPreviousReporting(): Promise<void> {
+    await this.submit.previousReporting.verifyLoaded();
+    await this.submit.previousReporting.fill({ previouslyReported: 'No' });
+    await this.submit.previousReporting.next();
+    await this.submit.supportingDocuments.verifyLoaded();
   }
 
-  async completeValidEvidence(): Promise<void> {
-    await this.submit.evidence.verifyLoaded();
-    await this.submit.evidence.selectEvidenceAnswer('No');
-    await this.submit.evidence.next();
-    await this.submit.declaration.verifyLoaded();
+  async completeValidSupportingDocuments(): Promise<void> {
+    await this.submit.supportingDocuments.verifyLoaded();
+    await this.submit.supportingDocuments.selectEvidenceAnswer('No');
+    await this.submit.supportingDocuments.next();
+    await this.submit.declarationAndConsent.verifyLoaded();
   }
 
   async goTo(
@@ -122,29 +117,23 @@ export class SubmitReportFlow {
 
     await this.completeValidReporterInfo();
 
-    if (target === 'reportDetails' || target === 'classification') return;
+    if (target === 'reportDetails') return;
 
-    await this.completeValidClassification();
+    await this.completeValidReportDetails();
 
-    if (target === 'allegation') return;
+    if (target === 'individualsInvolved') return;
 
-    await this.completeValidAllegation();
-
-    if (target === 'personsInvolved') return;
-
-    await this.completeValidPersonsInvolved();
+    await this.completeValidIndividualsInvolved();
 
     if (target === 'entitiesInvolved') return;
 
-    if (target === 'witnesses') return;
-
-    await this.completeValidWitnesses();
-
-    if (target === 'evidence') return;
-
-    await this.completeValidEvidence();
+    await this.completeValidEntitiesInvolved();
 
     if (target === 'previousReporting') return;
+
+    await this.completeValidPreviousReporting();
+
+    if (target === 'supportingDocuments') return;
 
     throw new Error(
       `Unsupported Submit Report target step: ${String(target)}`

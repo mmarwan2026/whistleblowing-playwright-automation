@@ -3,24 +3,24 @@ import {
 } from './ReporterData';
 
 import {
-  PersonInvolvedData
-} from './PersonInvolvedData';
+  IndividualsInvolvedData
+} from './IndividualsInvolvedData';
 
 import {
   EntitiesInvolvedData
 } from './EntitiesInvolvedData';
 
 import {
-  EvidenceData
-} from './EvidenceData';
+  SupportingDocumentsData
+} from './SupportingDocumentsData';
 
 import {
   PreviousReportingData
 } from './PreviousReportingData';
 
 import {
-  DeclarationData
-} from './DeclarationData';
+  DeclarationAndConsentData
+} from './DeclarationAndConsentData';
 
 import {
   ReportDetailsData
@@ -36,19 +36,19 @@ export interface ReportData {
   reportDetails:
   ReportDetailsData;
 
-  personsInvolved:
-  PersonInvolvedData;
+  individualsInvolved:
+  IndividualsInvolvedData;
 
   // Current UI step 4 - Entities Involved
   entitiesInvolved:
   EntitiesInvolvedData;
 
-  evidence:
-  EvidenceData;
+  supportingDocuments:
+  SupportingDocumentsData;
 
   previousReporting:
   PreviousReportingData;
 
-  declaration:
-  DeclarationData;
+  declarationAndConsent:
+  DeclarationAndConsentData;
 }

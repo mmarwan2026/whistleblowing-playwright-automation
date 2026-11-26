@@ -6,7 +6,11 @@ import { SubmitReportPage } from '../../../pages/public/submit-report/SubmitRepo
 test.describe('submitAndValidate', () => {
   test('returns the generated reference and access code from a successful submission response', async ({ page }) => {
     await page.setContent(`
-      <h2>Declaration</h2>
+      <h2>Declaration and Consent</h2>
+      <h1>Report Submitted Successfully</h1>
+      <p>Your report has been submitted successfully.</p>
+      <button>Copy Credentials</button><button>Download Credentials</button>
+      <p>Ab12-cD34-Ef56</p><p>123456</p>
       <p>Submission complete</p>
       <p class="save-error" hidden>We could not save your application. Please try again.</p>
     `);
@@ -26,7 +30,7 @@ test.describe('submitAndValidate', () => {
     });
 
     const submit = {
-      declaration: {
+      declarationAndConsent: {
         submit: async () => {
           await page.evaluate(() => {
             void fetch('https://mocked-aura.test/portal/v1/registration/submit', { method: 'POST' });

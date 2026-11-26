@@ -17,13 +17,10 @@
     "fixtures/**/*.ts",
     "models/**/*.ts",
     "data/**/*.ts",
-    "api/**/*.ts",
     "assertions/**/*.ts",
     "utils/**/*.ts",
     "config/**/*.ts",
     "scripts/**/*.ts",
-    "global-setup.ts",
-    "global-teardown.ts",
     "playwright.config.ts"
   ]
 }

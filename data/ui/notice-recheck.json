@@ -1,0 +1,37 @@
+{
+  "capturedAt": "2026-11-05T18:35:07.282Z",
+  "sourceOrigin": "https://aura-web-whistleblowing-test.apps.cih-main.qo4k.p1.openshiftapps.com",
+  "path": "/report",
+  "screenshot": "live-evidence/notice-fresh-recheck.png",
+  "buttons": [
+    "Agree and Continue",
+    "QUICK EXIT"
+  ],
+  "links": [
+    "Whistleblowing portal home",
+    "Back"
+  ],
+  "textBlocks": [
+    "Language",
+    "English",
+    "عربي",
+    "Reporting & Confidentiality Notice",
+    "Making an Effective Report",
+    "When reporting a concern, provide as much relevant information as possible, including key facts, dates, locations, individuals involved, and any supporting evidence. Reports that are specific, accurate, and fact-based enable a timely and thorough review and help ensure concerns are assessed fairly and appropriately.",
+    "Confidentiality",
+    "Information provided through this platform will be handled confidentially. Access to reports, evidence, and related communications is limited to authorized individuals who need the information to review, investigate, manage, or meet legal and regulatory requirements.",
+    "If you submit a report, please keep the matter confidential and avoid discussing it with others unless required by law.",
+    "Protection of Reporters",
+    "Anonymity",
+    "You may submit a report anonymously through the Whistleblowing Platform. Anonymous reports will be accepted, assessed and, where appropriate, investigated based on the information provided. If you choose to report anonymously, providing sufficient facts and documents through the Platform will help in handling the matter more effectively.",
+    "Personal Data",
+    "The platform may collect personal information about people involved in a report, including reporters, subjects of reports, witnesses, and others mentioned in the case. This information is used only for managing and investigating reports and will be handled in accordance with applicable laws and Group policies.",
+    "Please provide only information that is necessary and relevant to the concern you are reporting.",
+    "Good Faith Reporting",
+    "Reports shall be made honestly, without malicious intent, and on reasonable grounds, where the reporter believes the information disclosed indicates actual or suspected misconduct, even if the report is not ultimately substantiated.",
+    "Back",
+    "Agree and Continue",
+    "© 2026 Red Sea Global | Whistleblowing Platform",
+    "QUICK EXIT"
+  ]
+}

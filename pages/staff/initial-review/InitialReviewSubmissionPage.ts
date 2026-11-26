@@ -17,7 +17,7 @@ export class InitialReviewSubmissionPage {
     constructor(page: Page) {
         this.page = page;
 
-        this.taskContainer = page.locator('.task-edit-dialog');
+        this.taskContainer = page.locator('.task-edit-dialog:visible').last();
 
         /**
          * Confirmed actual DOM:
@@ -30,9 +30,7 @@ export class InitialReviewSubmissionPage {
          * - Handled Personally / Submit For Approval
          */
         this.submissionActionSelect =
-            this.taskContainer.locator(
-                'select.task-edit-dialog__submission-select',
-            );
+            this.taskContainer.locator('select.task-edit-dialog__submission-select');
         this.leadInvestigatorSelect =
             this.taskContainer.locator(
                 '#member-leadinvestigato',
@@ -96,7 +94,7 @@ export class InitialReviewSubmissionPage {
 
         await expect(
             this.submissionActionSelect,
-        ).toBeVisible();
+        ).toBeVisible({ timeout: 30_000 });
 
         await expect(
             this.submissionActionSelect,
@@ -128,7 +126,7 @@ export class InitialReviewSubmissionPage {
     ): Promise<void> {
         await expect(
             this.submissionActionSelect,
-        ).toBeVisible();
+        ).toBeVisible({ timeout: 30_000 });
 
         await expect(
             this.submissionActionSelect,

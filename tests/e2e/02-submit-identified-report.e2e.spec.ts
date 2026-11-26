@@ -1,140 +1,80 @@
 import { expect, test } from '@playwright/test';
 
-import { SubmitReportPage } from '../../pages/public/submit-report/SubmitReportPage';
-import { ReportingNoticePage } from '../../pages/public/ReportingNoticePage';
 import { MinimumIdentifiedReportData } from '../../data/e2e/MinimumIdentifiedReportData';
-
-import { submitAndValidate } from '../../helpers/public/submitReportAssertions';
-
+import { IdentifiedReportFlow } from '../../flows/public/IdentifiedReportFlow';
+import {
+  loggedWorkflowStep,
+  logVerifiedReportCredentials,
+} from '../../utils/workflowLogger';
 
 test.describe('Identified Report Submission - E2E', () => {
-
   test(
     'E2E-002 | Identified reporter submits minimum valid whistleblowing report successfully @e2e @public @intake',
     async ({ page }) => {
-
-      const submit = new SubmitReportPage(page);
-      const notice = new ReportingNoticePage(page);
       const data = MinimumIdentifiedReportData;
+      const stage = (action: string) => ({
+        caseId: () => undefined,
+        role: 'Reporter' as const,
+        action,
+      });
 
+      const runStep = async <T>(
+        title: string,
+        action: string,
+        callback: () => Promise<T>,
+      ): Promise<T> => {
+        const labels: Record<string, [string, string]> = {
+          '01 | Complete reporter information': ['01 | Complete identified reporter information', 'Complete Identified Reporter Information'],
+          '03 | Complete individuals involved': ['03 | Complete individuals involved', 'Complete Individuals Involved'],
+          '04 | Complete entities involved': ['04 | Select entities: Not Aware', 'Select Entities: Not Aware'],
+          '05 | Complete previous reporting': ['05 | Select previous reporting: No', 'Select Previous Reporting: No'],
+        };
+        const [stepTitle, stepAction] = labels[title] ?? [title, action];
+        return test.step(stepTitle, () =>
+          loggedWorkflowStep(stepTitle, stage(stepAction), callback),
+        );
+      };
 
-      // ============================================================
-      // REPORTING NOTICE
-      // ============================================================
+      const result = await new IdentifiedReportFlow(page).submit(data, 'E2E-002', {
+        runStep,
+        afterIndividualsInvolved: async () => {
+          const individual = data.individualsInvolved.individuals?.[0];
+          await expect(
+            page.getByRole('textbox', { name: 'Full Name 1', exact: true }),
+          ).toHaveValue(individual!.fullName);
+          await expect(
+            page.getByRole('combobox', {
+              name: 'Role in Reported Matter 1',
+              exact: true,
+            }),
+          ).toHaveValue(individual!.roleInReportedMatter!);
+        },
+      });
 
-      await submit.open();
+      await test.step(
+        '09 | Verify report reference and access code',
+        async () => {
+          expect(
+            result.referenceNumber?.trim(),
+            'Generated report reference must not be empty',
+          ).toBeTruthy();
 
-      await notice.verifyLoaded();
-      await notice.next();
+          expect(
+            result.pin?.trim(),
+            'Generated access code must not be empty',
+          ).toBeTruthy();
 
-
-      // ============================================================
-      // REPORTER INFO
-      // ============================================================
-
-      await submit.reporterInfo.verifyLoaded();
-
-      await submit.reporterInfo.fill(
-        data.reporter
+          logVerifiedReportCredentials(
+            result.referenceNumber,
+            result.pin,
+            {
+              role: 'System',
+              action: 'Verify Report Submission',
+              revealLocalAccessCode: false,
+            },
+          );
+        },
       );
-
-      await submit.reporterInfo.next();
-
-
-      // ============================================================
-      // REPORT DETAILS
-      // ============================================================
-
-      await submit.reportDetails.verifyLoaded();
-      await submit.reportDetails.fill(data.reportDetails!);
-      await submit.reportDetails.next();
-
-
-      // ============================================================
-      // PERSON(S) INVOLVED
-      // ============================================================
-
-      await submit.personsInvolved.verifyLoaded();
-
-      await submit.personsInvolved.fill(
-        data.personsInvolved
-      );
-
-      await expect(
-        page.getByRole('textbox', { name: 'Full Name 1', exact: true })
-      ).toHaveValue('Synthetic Involved Person');
-
-      await expect(
-        page.getByRole('combobox', { name: 'Role In Incident 1', exact: true })
-      ).toHaveValue('Alleged Perpetrator');
-
-      await submit.personsInvolved.next();
-
-
-      // ============================================================
-      // ENTITIES INVOLVED
-      // ============================================================
-
-      await submit.entitiesInvolved.verifyLoaded();
-
-      await submit.entitiesInvolved.fill(
-        data.entitiesInvolved
-      );
-
-      await submit.entitiesInvolved.next();
-
-
-      // ============================================================
-      // PREVIOUS REPORTING
-      // ============================================================
-
-      await submit.previousReporting.verifyLoaded();
-
-      await submit.previousReporting.fill(
-        data.previousReporting
-      );
-      // ============================================================
-      // NEXT FROM PREVIOUS REPORTING
-      // ============================================================
-
-      await submit.previousReporting.next();
-
-
-      // ============================================================
-      // EVIDENCE
-      // ============================================================
-
-      await submit.evidence.verifyLoaded();
-
-      await submit.evidence.fill(
-        data.evidence
-      );
-
-      await submit.evidence.next();
-
-
-      // ============================================================
-      // DECLARATION
-      // ============================================================
-
-      await submit.declaration.verifyLoaded();
-
-      await submit.declaration.acceptAcknowledgement();
-
-      await submit.declaration.verifyAcknowledgementChecked();
-
-
-      // ============================================================
-      // SUBMIT + VALIDATE
-      // ============================================================
-
-      await submitAndValidate(
-        page,
-        submit,
-        'E2E-002'
-      );
-
-    }
+    },
   );
-
 });

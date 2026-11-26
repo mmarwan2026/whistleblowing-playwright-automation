@@ -38,14 +38,14 @@ export class FollowUpAccessPage {
 
     await expect(
       this.page.getByRole('heading', {
-        name: 'Follow Up on a Previously Submitted Report',
+        name: 'Follow Up on a Report',
         level: 1
       })
     ).toBeVisible();
 
     await expect(
       this.page.getByLabel(
-        'Reference Number',
+        /^Reference Number\s*\*?$/,
         {
           exact: true
         }
@@ -54,7 +54,7 @@ export class FollowUpAccessPage {
 
     await expect(
       this.page.getByLabel(
-        'Access Code',
+        /^Access Code\s*\*?$/,
         {
           exact: true
         }
@@ -63,7 +63,7 @@ export class FollowUpAccessPage {
 
     await expect(
       this.page.getByRole('button', {
-        name: 'Access Report',
+        name: 'Access My Report',
         exact: true
       })
     ).toBeVisible();
@@ -79,7 +79,7 @@ export class FollowUpAccessPage {
 
     const referenceInput =
       this.page.getByLabel(
-        'Reference Number',
+        /^Reference Number\s*\*?$/,
         {
           exact: true
         }
@@ -110,7 +110,7 @@ export class FollowUpAccessPage {
 
     const accessKeyInput =
       this.page.getByLabel(
-        'Access Code',
+        /^Access Code\s*\*?$/,
         {
           exact: true
         }
@@ -143,7 +143,7 @@ export class FollowUpAccessPage {
 
     const referenceInput =
       this.page.getByLabel(
-        'Reference Number',
+        /^Reference Number\s*\*?$/,
         {
           exact: true
         }
@@ -151,7 +151,7 @@ export class FollowUpAccessPage {
 
     const accessKeyInput =
       this.page.getByLabel(
-        'Access Code',
+        /^Access Code\s*\*?$/,
         {
           exact: true
         }
@@ -178,7 +178,7 @@ export class FollowUpAccessPage {
 
     const accessButton =
       this.page.getByRole('button', {
-        name: 'Access Report',
+        name: 'Access My Report',
         exact: true
       });
 

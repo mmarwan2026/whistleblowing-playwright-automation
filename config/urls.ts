@@ -1,3 +1,5 @@
+import { getEnvironment } from './environments';
+
 export const Routes = {
   public: {
     home: '/',
@@ -11,7 +13,7 @@ export const Routes = {
 } as const;
 
 export function resolveRoute(route: string): string {
-  const baseUrl = process.env.BASE_URL;
+  const baseUrl = getEnvironment().publicUrl;
   if (!baseUrl) return route;
 
   const appBaseUrl = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;

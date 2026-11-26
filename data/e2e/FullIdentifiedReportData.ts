@@ -1,10 +1,6 @@
 import type { SubmissionReportData } from './SubmissionReportData';
 
-const e2eReporterEmail = process.env.E2E_REPORTER_EMAIL;
-
-if (!e2eReporterEmail) {
-  throw new Error('E2E_REPORTER_EMAIL must be set to a real QA mailbox before running identified-report tests.');
-}
+const e2eReporterEmail = 'o_Mohamed.Marwan@RedSeaGlobal.com';
 
 export const FullIdentifiedReportData: SubmissionReportData = {
   reporter: {
@@ -14,12 +10,12 @@ export const FullIdentifiedReportData: SubmissionReportData = {
     company: 'Synthetic Test Company',
     department: 'Synthetic Quality Assurance',
     position: 'Synthetic QA Engineer',
-    mobile: '+966500000001',
-    mobileCountryCode: '+966',
-    email: e2eReporterEmail
+    phoneNumber: '+201000000001',
+    countryCode: '+20',
+    emailAddress: e2eReporterEmail
   },
   reportDetails: {
-    category: 'Corruption-Conflict of interest - Commercial',
+    category: 'Conflict of interest - Commercial',
     incidentDescription: 'Synthetic test data describes a safety protocol concern at a synthetic location.',
     policyReference: 'Synthetic Health and Safety Policy',
     awarenessMethod: 'Observed during synthetic automation validation.',
@@ -27,16 +23,16 @@ export const FullIdentifiedReportData: SubmissionReportData = {
     incidentDate: '2026-09-01',
     ongoing: 'No'
   },
-  personsInvolved: {
+  individualsInvolved: {
     canIdentify: 'Yes',
-    persons: [{
+    individuals: [{
       fullName: 'Synthetic Involved Person',
-      position: 'Synthetic Maintenance Supervisor',
-      company: 'Synthetic Test Company',
-      department: 'Synthetic Operations',
-      email: 'involved.person@example.test',
-      phone: '0500000004',
-      roleInIncident: 'Victim'
+      jobTitle: 'Synthetic Maintenance Supervisor',
+      companyName: 'Synthetic Test Company',
+      departmentName: 'Synthetic Operations',
+      emailAddress: 'involved.person@example.test',
+      phoneNumber: '0500000004',
+      roleInReportedMatter: 'Victim'
     }]
   },
   entitiesInvolved: {
@@ -45,12 +41,13 @@ export const FullIdentifiedReportData: SubmissionReportData = {
     entities: [
       {
         entityName: 'Synthetic Test Company',
+        relationshipToReportedMatter: 'Subject of the Report',
       },
     ],
   },
-  evidence: {
-    hasSupportingEvidence: 'Yes',
-    filePaths: ['test-data/files/validevidence.pdf'],
+  supportingDocuments: {
+    hasSupportingDocuments: 'Yes',
+    filePaths: ['data/files/AI_Summary_Valid_PDF.pdf'],
     fileDescriptions: ['Synthetic supporting document for evidence-flow validation.']
   },
   previousReporting: {
@@ -68,14 +65,14 @@ export const FullIdentifiedAnotherChannelReportData: SubmissionReportData = {
     reportingChannel: 'anotherChannel',
     reportingChannelType: 'Email',
     reportedToDepartment: 'Synthetic Compliance',
-    hasSystemReference: 'Yes',
-    referenceNumber: 'SYN1-PRV2-001A',
-    outcomeIfKnown: 'Synthetic review completed with corrective action tracked.',
-    firstName: 'Synthetic Previous',
-    lastName: 'Reporter',
-    positionDepartment: 'Synthetic Compliance',
-    previousReporterCompany: 'Synthetic Previous Company',
-    previousReporterDepartment: 'Synthetic Compliance'
+    outcomeIfKnown: 'Synthetic review completed with corrective2 action tracked.',
+    fullName: 'Synthetic Previous Reporter',
+    jobTitle: 'Synthetic Compliance',
+    companyName: 'Synthetic Previous Company',
+    departmentName: 'Synthetic Compliance',
+    countryCode: '+966',
+    phoneNumber: '0500000002',
+    emailAddress: 'previous.recipient@example.test'
   }
 };
 

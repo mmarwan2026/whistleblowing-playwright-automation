@@ -1,0 +1,29 @@
+{
+  "checks": [
+    {
+      "requirementId": "1.19",
+      "status": "Fixed",
+      "step": "Landing page — Arabic logo",
+      "finding": "Visually inspected the live logo crop: it contains كل صوت يستحق الاهتمام. The phrase is embedded in the image, which is why DOM-only comparison could not verify it.",
+      "screenshot": "live-evidence/logo-arabic.png",
+      "imageSha256": "4b23e92506d07c28c83d1a92a323b6addecb6d4b2c13d907b7af785589e84a62"
+    },
+    {
+      "requirementId": "4.8",
+      "status": "Partially fixed",
+      "step": "Report Details — date",
+      "finding": "Visually verified the aligned required star and rendered date 19/10/2026, with input lang=en-GB. Platform-wide date consistency is incomplete: authenticated follow-up still displays the submission date as 2026-11-05.",
+      "screenshot": "live-evidence/report-details-date.png",
+      "imageSha256": "7655a3e49599c81d46142e3a4273ddf1f5d7332958af721d2e6ff15e1ac9791e"
+    },
+    {
+      "requirementId": "10.2",
+      "status": "Fixed",
+      "step": "Thank You — submission confirmation",
+      "capturedAt": "2026-11-05T18:36:51.938Z",
+      "finding": "Visually verified in the fresh credential-masked confirmation screenshot: Copy Credentials and Download Credentials are both inside the navy credentials box.",
+      "screenshot": "live-evidence/fresh-thank-you-submission-confirmation.png",
+      "imageSha256": "4784072e89e3aa2dd4ad6e34245e63bb0a246694548063c21bef08d10babd6ef"
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { getEnvironment } from '../config/environments';
 
 const errors: string[] = [];
 
@@ -12,25 +13,28 @@ function required(name: string): string {
     return value ?? '';
 }
 
-function requiredUrl(name: string): string {
-    const value = required(name);
-
-    if (value) {
-        try {
-            const url = new URL(value);
-            if (!['http:', 'https:'].includes(url.protocol)) {
-                errors.push(`${name} must use http or https.`);
-            }
-        } catch {
-            errors.push(`${name} must be a valid URL.`);
+function validateUrl(name: string, value: string): void {
+    try {
+        const url = new URL(value);
+        if (!['http:', 'https:'].includes(url.protocol)) {
+            errors.push(`${name} must use http or https.`);
         }
+    } catch {
+        errors.push(`${name} must be a valid URL.`);
     }
-
-    return value;
 }
 
-const baseUrl = requiredUrl('BASE_URL');
-const staffUrl = requiredUrl('STAFF_URL');
+let baseUrl = '';
+let staffUrl = '';
+try {
+    const environment = getEnvironment();
+    baseUrl = environment.publicUrl;
+    staffUrl = environment.staffUrl;
+    validateUrl('Public URL', baseUrl);
+    validateUrl('Staff URL', staffUrl);
+} catch (error) {
+    errors.push(error instanceof Error ? error.message : 'Environment URLs are invalid.');
+}
 required('LEAD_INVESTIGATOR_USERNAME');
 required('LEAD_INVESTIGATOR_PASSWORD');
 required('STAFF_USERNAME');

@@ -14,12 +14,12 @@ export const MinimumIdentifiedReportData: SubmissionReportData = {
     company: 'Synthetic Test Company',
     department: 'Synthetic Quality Assurance',
     position: 'Automation Tester',
-    mobile: '+966500000000',
-    mobileCountryCode: '+966',
-    email: e2eReporterEmail
+    phoneNumber: '+201000000000',
+    countryCode: '+20',
+    emailAddress: e2eReporterEmail
   },
   reportDetails: {
-    category: 'Corruption-Conflict of interest - Commercial',
+    category: 'Conflict of interest - Commercial',
     incidentDescription:
       'A synthetic employee may have participated in a decision involving a related party.',
     policyReference: 'Synthetic Conflict of Interest Policy',
@@ -29,21 +29,21 @@ export const MinimumIdentifiedReportData: SubmissionReportData = {
     incidentDate: '2026-10-19',
     ongoing: 'No'
   },
-  personsInvolved: {
+  individualsInvolved: {
     canIdentify: 'Yes',
-    persons: [
+    individuals: [
       {
         fullName: 'Synthetic Involved Person',
-        position: 'Synthetic Position',
-        company: 'Synthetic Test Company',
-        department: 'Synthetic Department',
-        roleInIncident: 'Alleged Perpetrator'
+        jobTitle: 'Synthetic Position',
+        companyName: 'Synthetic Test Company',
+        departmentName: 'Synthetic Department',
+        roleInReportedMatter: 'Alleged Perpetrator'
       }
     ]
   },
   entitiesInvolved: {
     canIdentify: 'No',
   },
-  evidence: { hasSupportingEvidence: 'No' },
+  supportingDocuments: { hasSupportingDocuments: 'No' },
   previousReporting: { previouslyReported: 'No' }
 };

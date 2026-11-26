@@ -10,7 +10,7 @@ export class ReporterFactory {
 
     return {
       identityType: 'anonymous',
-      reporterCategory: 'Employee'
+      relationshipToRsg: 'Employee'
     };
   }
 

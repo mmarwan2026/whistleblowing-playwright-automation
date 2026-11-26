@@ -3,11 +3,14 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "ui:record": "tsx scripts/record-public-ui.ts",
     "test": "playwright test",
     "test:chromium": "playwright test --project=chromium",
     "test:smoke": "playwright test --grep @smoke",
+    "test:smoke:ordered": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run-smoke-ordered.ps1",
     "test:regression": "playwright test --grep @regression",
     "test:e2e": "playwright test --grep @e2e",
+    "test:hod": "playwright test --config=playwright.hod.config.ts --project=chromium --project=chromium-return --workers=1",
     "test:security": "playwright test --grep @security",
     "test:permission": "playwright test --grep @permission",
     "test:followup": "playwright test --grep @followup",
@@ -17,9 +20,7 @@
     "report": "playwright show-report",
     "auth:generate": "tsx scripts/generate-auth-state.ts",
     "env:validate": "tsx scripts/validate-env.ts",
-    "health": "tsx scripts/health-check.ts",
-    "data:create": "tsx scripts/create-test-data.ts",
-    "data:cleanup": "tsx scripts/cleanup-test-data.ts"
+    "health": "tsx scripts/health-check.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.55.0",

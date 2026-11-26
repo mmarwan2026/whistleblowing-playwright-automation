@@ -33,7 +33,7 @@ export class ReportFactory {
       // PERSON(S) INVOLVED
       // ------------------------------------------------------
 
-      personsInvolved: {
+      individualsInvolved: {
         canIdentify: 'No'
       },
       entitiesInvolved: {
@@ -44,8 +44,8 @@ export class ReportFactory {
       // EVIDENCE
       // ------------------------------------------------------
 
-      evidence: {
-        hasSupportingEvidence: 'No'
+      supportingDocuments: {
+        hasSupportingDocuments: 'No'
       },
 
       // ------------------------------------------------------
@@ -60,9 +60,8 @@ export class ReportFactory {
       // DECLARATION
       // ------------------------------------------------------
 
-      declaration: {
-        accurateInformation: true,
-        confidentialityAcknowledged: true
+      declarationAndConsent: {
+        acknowledged: true
       }
     };
   }

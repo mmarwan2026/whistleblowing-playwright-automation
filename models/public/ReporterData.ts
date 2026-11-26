@@ -7,7 +7,7 @@ export interface ReporterInfoData {
 
   // Anonymous Reporter
 
-  reporterCategory?: string;
+  relationshipToRsg?: string;
 
   // Identified Reporter
 
@@ -21,9 +21,9 @@ export interface ReporterInfoData {
 
   position?: string;
 
-  mobile?: string;
+  phoneNumber?: string;
 
-  mobileCountryCode?: string;
+  countryCode?: string;
 
-  email?: string;
+  emailAddress?: string;
 }

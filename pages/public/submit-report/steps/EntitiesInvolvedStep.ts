@@ -8,8 +8,8 @@ export class EntitiesInvolvedStep {
   }
 
   private table() { return this.page.getByRole('table').first(); }
-  private unknownDetails() { return this.page.getByRole('checkbox', { name: "I'm not aware of the entity(s) involved details" }); }
-  private addButton() { return this.page.getByRole('button', { name: 'Entities Involved', exact: true }); }
+  private unknownDetails() { return this.page.getByRole('checkbox', { name: 'I am not aware of the details of the entities involved.' }); }
+  private addButton() { return this.page.getByRole('button', { name: 'Add Another Entity', exact: true }); }
   private row(index: number) { return this.table().getByRole('row').nth(index + 1); }
 
   async verifyLoaded(): Promise<void> {
@@ -20,8 +20,8 @@ export class EntitiesInvolvedStep {
 
   async selectCanIdentify(answer: EntitiesInvolvedData['canIdentify']): Promise<void> {
     const checkbox = this.unknownDetails();
-    if (answer === 'No' && !(await checkbox.isChecked())) await checkbox.check();
-    if (answer === 'Yes' && await checkbox.isChecked()) await checkbox.uncheck();
+    if (answer === 'No' && !(await checkbox.isChecked())) await checkbox.click();
+    if (answer === 'Yes' && await checkbox.isChecked()) await checkbox.click();
     if (answer === 'No') await expect(checkbox).toBeChecked();
     if (answer === 'Yes') await expect(checkbox).not.toBeChecked();
   }
@@ -30,8 +30,11 @@ export class EntitiesInvolvedStep {
   async enterEntityName(index: number, name: string): Promise<void> {
     await this.row(index).getByRole('textbox', { name: `Entity Name ${index + 1}`, exact: true }).fill(name);
   }
-  async removeEntity(_index: number): Promise<void> { throw new Error('Entity removal control is not exposed in the current UI.'); }
-  async getEntityCount(): Promise<number> { return Math.max(0, (await this.table().getByRole('row').count()) - 1); }
+  async getEntityCount(): Promise<number> {
+    const names = await this.table().getByRole('textbox', { name: /^Entity Name \d+$/ }).all();
+    const values = await Promise.all(names.map(field => field.inputValue()));
+    return values.filter(value => value.trim()).length;
+  }
   async verifyEntityName(indexOrName: number | string, nameOrIndex: string | number = 0): Promise<void> {
     const index = typeof indexOrName === 'number' ? indexOrName : Number(nameOrIndex);
     const name = typeof indexOrName === 'string' ? indexOrName : String(nameOrIndex);
@@ -42,8 +45,9 @@ export class EntitiesInvolvedStep {
     await this.selectCanIdentify(data.canIdentify);
     if (data.canIdentify === 'Yes' && data.entities) {
       for (let i = 0; i < data.entities.length; i++) {
-        if (i > 0) await this.addEntity();
         await this.row(i).getByRole('textbox', { name: `Entity Name ${i + 1}`, exact: true }).fill(data.entities[i].entityName);
+        await this.row(i).getByRole('combobox', { name: `How is this entity related to the reported matter? ${i + 1}`, exact: true }).selectOption({ label: data.entities[i].relationshipToReportedMatter });
+        await this.addEntity();
       }
     }
   }
@@ -60,5 +64,5 @@ export class EntitiesInvolvedStep {
       await expect(destination).toBeVisible();
     }
   }
-  async back(): Promise<void> { await this.page.getByRole('button', { name: 'Back', exact: true }).click(); }
+  async back(): Promise<void> { await this.page.getByRole('button', { name: 'Previous', exact: true }).click(); }
 }

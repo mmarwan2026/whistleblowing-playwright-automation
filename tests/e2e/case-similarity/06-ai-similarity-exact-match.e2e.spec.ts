@@ -89,9 +89,9 @@ async function submitReport(
     await submit.reportDetails.fill(data.reportDetails);
     await submit.reportDetails.next();
 
-    await submit.personsInvolved.verifyLoaded();
-    await submit.personsInvolved.fill(data.personsInvolved);
-    await submit.personsInvolved.next();
+    await submit.individualsInvolved.verifyLoaded();
+    await submit.individualsInvolved.fill(data.individualsInvolved);
+    await submit.individualsInvolved.next();
 
     await submit.entitiesInvolved.verifyLoaded();
     await submit.entitiesInvolved.fill(data.entitiesInvolved);
@@ -105,12 +105,12 @@ async function submitReport(
 
     await submit.previousReporting.next();
 
-    await submit.evidence.verifyLoaded();
-    await submit.evidence.fill(data.evidence);
-    await submit.evidence.next();
+    await submit.supportingDocuments.verifyLoaded();
+    await submit.supportingDocuments.fill(data.supportingDocuments);
+    await submit.supportingDocuments.next();
 
-    await submit.declaration.verifyLoaded();
-    await submit.declaration.acceptAcknowledgement();
+    await submit.declarationAndConsent.verifyLoaded();
+    await submit.declarationAndConsent.acceptAcknowledgement();
 
     return submitAndValidate(
         page,

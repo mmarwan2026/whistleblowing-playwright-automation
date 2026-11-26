@@ -20,20 +20,17 @@ export class FollowUpCommunicationPage {
   async sendMessage(
     message: FollowUpMessage
   ): Promise<void> {
+    const editorFrame = this.page.locator('iframe').first();
+    await expect(editorFrame).toBeVisible({ timeout: 30_000 });
 
-    const messageInput = this.page
-      .frameLocator('#yourmessage iframe')
+    const messageInput = editorFrame
+      .contentFrame()
       .locator('body[contenteditable="true"]');
 
-    await expect(
-      messageInput
-    ).toBeVisible();
-
-    await messageInput.fill(
-      message.text
-    );
-
-    // TinyMCE publishes its value to the form when the editor loses focus.
+    await expect(messageInput).toBeVisible({ timeout: 30_000 });
+    await messageInput.fill('');
+    await messageInput.pressSequentially(message.text);
+    await expect(messageInput).toHaveText(message.text);
     await messageInput.press('Tab');
 
     // --------------------------------------------------------
@@ -83,5 +80,13 @@ export class FollowUpCommunicationPage {
     await expect(
       this.page.getByText(text, { exact: true })
     ).toBeVisible();
+  }
+
+  async expectSingleReporterMessage(text: string): Promise<void> {
+    const exactMessage = this.page.getByText(text, { exact: true });
+    await expect(exactMessage).toHaveCount(1);
+    await expect(exactMessage).toHaveText(text);
+    await expect(this.page.locator('.follow-mailbox-bubble--sender').filter({ has: exactMessage }))
+      .toHaveCount(1);
   }
 }

@@ -19,8 +19,28 @@ import {
 } from '../../pages/public/ReportingNoticePage';
 
 import {
-  submitAndValidate
+  submitAndValidate,
+  verifyReporterInformation,
+  verifyReportDetails
 } from '../../helpers/public/submitReportAssertions';
+
+export type SubmissionReportData = Omit<ReportData, 'declarationAndConsent'> & {
+  declarationAndConsent?: ReportData['declarationAndConsent'];
+};
+
+export type SubmissionStepRunner = <T>(
+  title: string,
+  action: string,
+  callback: () => Promise<T>,
+) => Promise<T>;
+
+export interface AnonymousReportFlowOptions {
+  runStep?: SubmissionStepRunner;
+  afterIndividualsInvolved?: () => Promise<void>;
+  afterEntitiesInvolved?: () => Promise<void>;
+  afterPreviousReporting?: () => Promise<void>;
+  afterSupportingDocuments?: () => Promise<void>;
+}
 
 export class AnonymousReportFlow {
 
@@ -48,149 +68,119 @@ export class AnonymousReportFlow {
   // ==========================================================
 
   async submit(
-    report: ReportData,
-    testId = 'E2E-004'
+    report: SubmissionReportData,
+    testId = 'E2E-004',
+    options: AnonymousReportFlowOptions = {},
   ): Promise<SubmissionResult> {
+
+    const runStep: SubmissionStepRunner = options.runStep ??
+      (<T>(_title: string, _action: string, callback: () => Promise<T>) => callback());
 
     // ========================================================
     // STEP 0 - REPORTING NOTICE
     // ========================================================
 
-    await this.submitPage
-      .open();
-
-    await this.noticePage
-      .verifyLoaded();
-
-    await this.noticePage
-      .next();
+    await runStep('00 | Open reporting notice', 'Open Reporting Notice', async () => {
+      await this.submitPage.open();
+      await this.noticePage.verifyLoaded();
+      await this.noticePage.next();
+    });
 
 
     // ========================================================
     // STEP 1 - REPORTER INFO
     // ========================================================
 
-    await this.submitPage
-      .reporterInfo
-      .verifyLoaded();
-
-    await this.submitPage
-      .reporterInfo
-      .fill(
-        report.reporter
-      );
-
-    await this.submitPage
-      .reporterInfo
-      .next();
+    await runStep('01 | Complete reporter information', 'Complete Reporter Information', async () => {
+      await this.submitPage.reporterInfo.verifyLoaded();
+      await this.submitPage.reporterInfo.fill(report.reporter);
+      await verifyReporterInformation(this.page, report.reporter);
+      await this.submitPage.reporterInfo.next();
+    });
 
 
     // ========================================================
     // STEP 2 - REPORT DETAILS
     // ========================================================
 
-    await this.submitPage.reportDetails.verifyLoaded();
-
-    await this.submitPage.reportDetails.fill(report.reportDetails);
-    await this.submitPage.reportDetails.next();
+    await runStep('02 | Complete report details', 'Complete Report Details', async () => {
+      await this.submitPage.reportDetails.verifyLoaded();
+      await this.submitPage.reportDetails.fill(report.reportDetails);
+      await verifyReportDetails(this.page, report.reportDetails);
+      await this.submitPage.reportDetails.next();
+    });
 
 
     // ========================================================
-    // STEP 3 - PERSON(S) INVOLVED
+    // STEP 3 - INDIVIDUALS INVOLVED
     // ========================================================
 
-    await this.submitPage
-      .personsInvolved
-      .verifyLoaded();
-
-    await this.submitPage
-      .personsInvolved
-      .fill(
-        report.personsInvolved
-      );
-
-    await this.submitPage
-      .personsInvolved
-      .next();
+    await runStep('03 | Complete individuals involved', 'Complete Individuals Involved', async () => {
+      await this.submitPage.individualsInvolved.verifyLoaded();
+      await this.submitPage.individualsInvolved.fill(report.individualsInvolved);
+      await options.afterIndividualsInvolved?.();
+      await this.submitPage.individualsInvolved.next();
+    });
 
 
     // ========================================================
     // STEP 4 - ENTITIES INVOLVED
     // ========================================================
 
-    await this.submitPage.entitiesInvolved
-      .verifyLoaded();
-
-    await this.submitPage.entitiesInvolved
-      .fill(
-        report.entitiesInvolved
-      );
-
-    await this.submitPage.entitiesInvolved
-      .next();
+    await runStep('04 | Complete entities involved', 'Complete Entities Involved', async () => {
+      await this.submitPage.entitiesInvolved.verifyLoaded();
+      await this.submitPage.entitiesInvolved.fill(report.entitiesInvolved);
+      await options.afterEntitiesInvolved?.();
+      await this.submitPage.entitiesInvolved.next();
+    });
 
 
     // ========================================================
     // STEP 5 - PREVIOUS REPORTING
     // ========================================================
 
-    await this.submitPage
-      .previousReporting
-      .verifyLoaded();
-
-    await this.submitPage
-      .previousReporting
-      .fill(
-        report.previousReporting
-      );
-
-    await this.submitPage
-      .previousReporting
-      .next();
+    await runStep('05 | Complete previous reporting', 'Complete Previous Reporting', async () => {
+      await this.submitPage.previousReporting.verifyLoaded();
+      await this.submitPage.previousReporting.fill(report.previousReporting);
+      await options.afterPreviousReporting?.();
+      await this.submitPage.previousReporting.next();
+    });
 
 
     // ========================================================
-    // STEP 6 - EVIDENCE
+    // STEP 6 - SUPPORTING DOCUMENTS
     // ========================================================
 
-    await this.submitPage
-      .evidence
-      .verifyLoaded();
-
-    await this.submitPage
-      .evidence
-      .fill(
-        report.evidence
-      );
-
-    await this.submitPage
-      .evidence
-      .next();
+    await runStep('06 | Complete supporting documents', 'Complete Supporting Documents', async () => {
+      await this.submitPage.supportingDocuments.verifyLoaded();
+      await this.submitPage.supportingDocuments.fill(report.supportingDocuments);
+      if (report.supportingDocuments.hasSupportingDocuments === 'No') {
+        await this.submitPage.supportingDocuments.selectEvidenceAnswer('No');
+      }
+      await options.afterSupportingDocuments?.();
+      await this.submitPage.supportingDocuments.next();
+    });
 
 
     // ========================================================
     // DECLARATION
     // ========================================================
 
-    await this.submitPage
-      .declaration
-      .verifyLoaded();
-
-    await this.fillDeclaration(
-      report
-    );
+    await runStep('07 | Accept declaration', 'Accept Declaration', async () => {
+      await this.submitPage.declarationAndConsent.verifyLoaded();
+      await this.fillDeclaration(report);
+    });
 
 
     // ========================================================
     // SUBMIT + VALIDATE
     // ========================================================
 
-    const result =
-      await submitAndValidate(
-        this.page,
-        this.submitPage,
-        testId
-      );
+    const result = await runStep(
+      '08 | Submit report and verify success',
+      'Submit Report',
+      () => submitAndValidate(this.page, this.submitPage, testId),
+    );
 
 
     // ========================================================
@@ -229,26 +219,17 @@ export class AnonymousReportFlow {
   // ==========================================================
 
   private async fillDeclaration(
-    report: ReportData
+    report: SubmissionReportData
   ): Promise<void> {
 
-    const {
-      accurateInformation,
-      confidentialityAcknowledged
-    } =
-      report.declaration;
-
-    if (
-      !accurateInformation ||
-      !confidentialityAcknowledged
-    ) {
+    if (report.declarationAndConsent && !report.declarationAndConsent.acknowledged) {
       throw new Error(
         'AnonymousReportFlow requires the declaration acknowledgement to be accepted.'
       );
     }
 
     await this.submitPage
-      .declaration
+      .declarationAndConsent
        .acceptAcknowledgement();
   }
 }

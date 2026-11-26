@@ -3,20 +3,20 @@ import { resolveRoute, Routes } from '../../../config/urls';
 
 import { ReporterInfoStep } from './steps/ReporterInfoStep';
 import { ReportDetailsStep } from './steps/ReportDetailsStep';
-import { PersonsInvolvedStep } from './steps/PersonsInvolvedStep';
+import { IndividualsInvolvedStep } from './steps/IndividualsInvolvedStep';
 import { EntitiesInvolvedStep } from './steps/EntitiesInvolvedStep';
 import { PreviousReportingStep } from './steps/PreviousReportingStep';
-import { EvidenceStep } from './steps/EvidenceStep';
-import { DeclarationStep } from './steps/DeclarationStep';
+import { SupportingDocumentsStep } from './steps/SupportingDocumentsStep';
+import { DeclarationAndConsentStep } from './steps/DeclarationAndConsentStep';
 
 export class SubmitReportPage {
   readonly reporterInfo: ReporterInfoStep;
   readonly reportDetails: ReportDetailsStep;
-  readonly personsInvolved: PersonsInvolvedStep;
+  readonly individualsInvolved: IndividualsInvolvedStep;
   readonly entitiesInvolved: EntitiesInvolvedStep;
   readonly previousReporting: PreviousReportingStep;
-  readonly evidence: EvidenceStep;
-  readonly declaration: DeclarationStep;
+  readonly supportingDocuments: SupportingDocumentsStep;
+  readonly declarationAndConsent: DeclarationAndConsentStep;
 
   constructor(private readonly page: Page) {
     this.reporterInfo =
@@ -25,8 +25,8 @@ export class SubmitReportPage {
     this.reportDetails =
       new ReportDetailsStep(page);
 
-    this.personsInvolved =
-      new PersonsInvolvedStep(page);
+    this.individualsInvolved =
+      new IndividualsInvolvedStep(page);
 
     this.entitiesInvolved =
       new EntitiesInvolvedStep(page);
@@ -34,15 +34,15 @@ export class SubmitReportPage {
     this.previousReporting =
       new PreviousReportingStep(page);
 
-    this.evidence =
-      new EvidenceStep(page);
+    this.supportingDocuments =
+      new SupportingDocumentsStep(page);
 
-    this.declaration =
-      new DeclarationStep(page);
+    this.declarationAndConsent =
+      new DeclarationAndConsentStep(page);
   }
 
   async open(): Promise<void> {
-    await this.page.goto(resolveRoute(Routes.public.home));
-    await this.page.locator(`a[href$="${Routes.public.submitReport}"]`).first().click();
+    await this.page.goto(resolveRoute(Routes.public.home), { waitUntil: 'domcontentloaded' });
+    await this.page.getByRole('link', { name: /start a new report/i }).click();
   }
 }

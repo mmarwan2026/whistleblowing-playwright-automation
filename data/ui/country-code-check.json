@@ -1,0 +1,30 @@
+{
+  "capturedAt": "2026-11-05T19:19:22.647Z",
+  "sourceOrigin": "https://aura-web-whistleblowing-test.apps.cih-main.qo4k.p1.openshiftapps.com",
+  "checks": [
+    {
+      "requirementId": "3.6",
+      "status": "Not fixed",
+      "step": "Reporter Information — country search",
+      "searches": [
+        {
+          "query": "Egypt",
+          "options": []
+        },
+        {
+          "query": "+20",
+          "options": [
+            "CZE-+420",
+            "EGY-+20",
+            "GAM-+220"
+          ]
+        },
+        {
+          "query": "+966",
+          "options": []
+        }
+      ],
+      "finding": "The live picker search exposes EGY-+20 for +20 but does not return Egypt by full name. The +966 search also returns no country option. Synthetic happy-path data now uses the available +20 code; this does not resolve the country-picker defect."
+    }
+  ]
+}

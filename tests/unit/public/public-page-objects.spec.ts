@@ -4,14 +4,32 @@ import { ReportingNoticePage } from '../../../pages/public/ReportingNoticePage';
 import { FollowUpAccessPage } from '../../../pages/public/follow-up/FollowUpAccessPage';
 import { FollowUpCasePage } from '../../../pages/public/follow-up/FollowUpCasePage';
 import { SubmissionSuccessPage } from '../../../pages/public/submit-report/SubmissionSuccessPage';
-import { DeclarationStep } from '../../../pages/public/submit-report/steps/DeclarationStep';
+import { DeclarationAndConsentStep } from '../../../pages/public/submit-report/steps/DeclarationAndConsentStep';
+import { SupportingDocumentsStep } from '../../../pages/public/submit-report/steps/SupportingDocumentsStep';
 
 test.describe('Public reporting Page Objects', () => {
+  test('SupportingDocumentsStep preserves repeated choices and can switch back to uploading', async ({ page }) => {
+    await page.setContent(`
+      <h2>Supporting Documents</h2>
+      <label><input type="checkbox">I don't have any documents to upload</label>
+    `);
+    const documents = new SupportingDocumentsStep(page);
+    const checkbox = page.getByRole('checkbox', { name: "I don't have any documents to upload" });
+
+    await documents.verifyLoaded();
+    await documents.selectEvidenceAnswer('No');
+    await documents.selectEvidenceAnswer('No');
+    await expect(checkbox).toBeChecked();
+    await documents.selectEvidenceAnswer('Yes');
+    await documents.selectEvidenceAnswer('Yes');
+    await expect(checkbox).not.toBeChecked();
+  });
+
   test('ReportingNoticePage verifies the notice and continues to the report form', async ({ page }) => {
     await page.setContent(`
       <h1>Reporting &amp; Confidentiality Notice</h1>
-      <a href="/">Cancel</a>
-      <button type="button" onclick="document.body.dataset.continued='true'">Confirm and continue</button>
+      <a href="/">Back</a>
+      <button type="button" onclick="document.body.dataset.continued='true'; document.body.insertAdjacentHTML('beforeend', '<h2>Reporter Information</h2>')">Agree and Continue</button>
     `);
 
     const notice = new ReportingNoticePage(page);
@@ -24,10 +42,10 @@ test.describe('Public reporting Page Objects', () => {
 
   test('FollowUpAccessPage enters credentials and accesses the report', async ({ page }) => {
     await page.setContent(`
-      <h1>Follow Up on a Previously Submitted Report</h1>
+      <h1>Follow Up on a Report</h1>
       <label>Reference Number <input aria-label="Reference Number"></label>
       <label>Access Code <input aria-label="Access Code"></label>
-      <button type="button" onclick="document.body.dataset.accessed='true'">Access Report</button>
+      <button type="button" onclick="document.body.dataset.accessed='true'">Access My Report</button>
     `);
 
     const accessPage = new FollowUpAccessPage(page);
@@ -47,13 +65,13 @@ test.describe('Public reporting Page Objects', () => {
   test('FollowUpCasePage verifies the current report case view', async ({ page }) => {
     await page.setContent(`
       <h1>Your Report</h1>
-      <p>Credentials accepted. Review the status below.</p>
+      <p>Your access credentials have been verified. Review the report status below.</p>
       <p>Reference Number</p>
       <p>Ab12-cD34-Ef56</p>
       <p>Submitted</p>
       <button type="button">View Report</button>
       <button type="button">Mailbox</button>
-      <button type="button">Attachments History</button>
+      <button type="button">Attachment History</button>
       <h2>Secure Mailbox</h2>
     `);
 
@@ -68,13 +86,13 @@ test.describe('Public reporting Page Objects', () => {
   test('FollowUpCasePage verifies submitted data in the report view', async ({ page }) => {
     await page.setContent(`
       <h1>Your Report</h1>
-      <p>Credentials accepted. Review the status below.</p>
+      <p>Your access credentials have been verified. Review the report status below.</p>
       <p>Reference Number</p>
       <p>Ab12-cD34-Ef56</p>
       <p>Submitted</p>
-      <button type="button" onclick="document.body.insertAdjacentHTML('beforeend', '<section id=report-view><p>Synthetic Category</p><p>Synthetic incident description</p><p>Synthetic observation</p><p>Synthetic Test Site</p><p>2026-09-01</p><p>No</p><p>Synthetic Witness</p><p>Safety Specialist</p><p>Synthetic Test Company</p></section>')">View Report</button>
+      <button type="button" onclick="document.body.insertAdjacentHTML('beforeend', '<section data-dialog-host><div class=section-body><p>Synthetic Category</p><p>Synthetic incident description</p><p>Synthetic observation</p><p>Synthetic Test Site</p><p>01/09/2026</p><p>Is the Reported Matter Still Ongoing?</p><p>No</p><p>Synthetic Witness</p><p>Safety Specialist</p><p>Synthetic Test Company</p></div><button onclick=this.parentElement.remove()>Close</button></section>')">View Report</button>
       <button type="button">Mailbox</button>
-      <button type="button">Attachments History</button>
+      <button type="button">Attachment History</button>
       <h2>Secure Mailbox</h2>
     `);
 
@@ -92,30 +110,30 @@ test.describe('Public reporting Page Objects', () => {
         incidentDate: '2026-09-01',
         ongoing: 'No'
       },
-      personsInvolved: {
+      individualsInvolved: {
         canIdentify: 'No',
-        persons: [{
+        individuals: [{
           fullName: 'Synthetic Witness',
-          position: 'Safety Specialist',
-          company: 'Synthetic Test Company'
+          jobTitle: 'Safety Specialist',
+          companyName: 'Synthetic Test Company'
         }]
       },
       entitiesInvolved: { canIdentify: 'No' },
-      evidence: { hasSupportingEvidence: 'No' },
+      supportingDocuments: { hasSupportingDocuments: 'No' },
       previousReporting: { previouslyReported: 'No' }
     });
   });
 
   test('SubmissionSuccessPage reads the generated reference number and access code', async ({ page }) => {
     await page.setContent(`
-      <h1>Thank You</h1>
-      <p>Your report has been submitted successfully.</p>
-      <button type="button">Download Reference Number and Access Code</button>
+      <h1>Report Submitted Successfully</h1>
+      <p>Save or download the credentials below before leaving this page.</p>
+      <button type="button">Download Credentials</button>
       <p>Reference Number</p>
       <p>Ab12-cD34-Ef56</p>
       <p>Access Code</p>
       <p>123456</p>
-      <button type="button">Copy Reference &amp; Access Code</button>
+      <button type="button">Copy Credentials</button>
     `);
 
     const successPage = new SubmissionSuccessPage(page);
@@ -128,18 +146,18 @@ test.describe('Public reporting Page Objects', () => {
     });
   });
 
-  test('DeclarationStep accepts the declaration and exposes report submission', async ({ page }) => {
+  test('DeclarationAndConsentStep accepts the declaration and exposes report submission', async ({ page }) => {
     await page.setContent(`
-      <h2>Declaration</h2>
+      <h2>Declaration and Consent</h2>
       <label>
-        <input type="checkbox" aria-label="I have read and agree with the above and wish to submit my report.">
-        I have read and agree with the above and wish to submit my report.
+        <input type="checkbox" aria-label="I have read and understood the declaration above and wish to submit my report.">
+        I have read and understood the declaration above and wish to submit my report.
       </label>
       <button type="button">Back</button>
-      <button type="button">Submit Report</button>
+      <button type="button">Submit</button>
     `);
 
-    const declaration = new DeclarationStep(page);
+    const declaration = new DeclarationAndConsentStep(page);
 
     await declaration.verifyLoaded();
     await declaration.acceptAcknowledgement();

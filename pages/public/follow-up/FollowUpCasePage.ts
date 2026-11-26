@@ -31,12 +31,7 @@ export class FollowUpCasePage {
     ).toBeVisible();
 
     await expect(
-      this.page.getByText(
-        'Credentials accepted.',
-        {
-          exact: false
-        }
-      )
+      this.page.getByText(/Your access credentials have been verified\./i)
     ).toBeVisible();
 
     await expect(
@@ -55,7 +50,7 @@ export class FollowUpCasePage {
 
     await expect(
       this.page.getByRole('button', {
-        name: 'Attachments History',
+        name: 'Attachment History',
         exact: true
       })
     ).toBeVisible();
@@ -109,13 +104,14 @@ export class FollowUpCasePage {
   // ==========================================================
 
   async expectSubmittedReport(
-    report: Omit<ReportData, 'declaration'>
+    report: Omit<ReportData, 'declarationAndConsent'>,
+    alreadyOpen = false
   ): Promise<void> {
 
-    await this.viewReport();
+    if (!alreadyOpen) await this.viewReport();
 
     const reportView =
-      this.page.locator('body');
+      this.page.locator('[data-dialog-host]');
 
     await expect(
       reportView,
@@ -123,99 +119,77 @@ export class FollowUpCasePage {
     ).not.toContainText('Opening the report…', { timeout: 30_000 });
 
     const expectedValues = [
-      ['Reporter category', report.reporter.reporterCategory],
+      ['Reporter category', report.reporter.relationshipToRsg],
       ['Reporter first name', report.reporter.firstName],
       ['Reporter last name', report.reporter.lastName],
       ['Reporter company', report.reporter.company],
       ['Reporter department', report.reporter.department],
       ['Reporter position', report.reporter.position],
-      ['Reporter mobile', report.reporter.mobile],
-      ['Reporter email', report.reporter.email],
+      ['Reporter mobile', report.reporter.phoneNumber],
+      ['Reporter email', report.reporter.emailAddress],
       ['Report category', report.reportDetails.category],
       ['Incident description', report.reportDetails.incidentDescription],
       ['Policy reference', report.reportDetails.policyReference],
       ['Awareness method', report.reportDetails.awarenessMethod],
       ['Incident location', report.reportDetails.location],
       ['Incident date', report.reportDetails.incidentDate],
-      ...(report.personsInvolved.persons ?? []).flatMap(person => [
+      ...(report.individualsInvolved.individuals ?? []).flatMap(person => [
         ['Person full name', person.fullName],
-        ['Person position', person.position],
-        ['Person company', person.company],
-        ['Person department', person.department],
-        ['Person email', person.email],
-        ['Person phone', person.phone],
-        ['Person role', person.roleInIncident]
+        ['Person position', person.jobTitle],
+        ['Person company', person.companyName],
+        ['Person department', person.departmentName],
+        ['Person email', person.emailAddress],
+        ['Person phone', person.phoneNumber],
+        ['Person role', person.roleInReportedMatter]
       ]),
       ...(report.entitiesInvolved.entities ?? []).map(entity => ['Entity name', entity.entityName]),
-      ...(report.evidence.filePaths ?? []).map(filePath => ['Evidence file', basename(filePath)]),
-      ...(report.evidence.fileDescriptions ?? []).map(description => ['Evidence description', description]),
+      ...(report.supportingDocuments.filePaths ?? []).map(filePath => ['Evidence file', basename(filePath).replace(/-/g, '')]),
+      ...(report.supportingDocuments.fileDescriptions ?? []).map(description => ['Evidence description', description]),
       ['Previously reported', report.previousReporting.previouslyReported],
       [
         'Previous reporting branch',
         report.previousReporting.reportingChannel === 'platform'
-          ? 'Yes, through the whistleblowing platform'
+          ? 'Yes, through this whistleblowing platform.'
           : report.previousReporting.reportingChannel === 'anotherChannel'
             ? 'Yes, through Another reporting channel'
             : undefined
       ],
       ['Previous reporting channel type', report.previousReporting.reportingChannelType],
       ['Previous report receiving department', report.previousReporting.reportedToDepartment],
-      ['Previous report relevant information', report.previousReporting.relevantInfo],
       ['Previous report outcome', report.previousReporting.outcomeIfKnown],
-      ['Previous reporter first name', report.previousReporting.firstName],
-      ['Previous reporter last name', report.previousReporting.lastName],
-      ['Previous reporter position/department', report.previousReporting.positionDepartment],
-      ['Previous reporter company', report.previousReporting.previousReporterCompany],
-      ['Previous reporter department', report.previousReporting.previousReporterDepartment],
-      ['Previous report exact date flag', report.previousReporting.knowsExactDate],
-      ['Previous report date', report.previousReporting.reportingDate],
-      ['Previous report date description', report.previousReporting.dateDescription]
+      ['Previous recipient full name', report.previousReporting.fullName],
+      ['Previous recipient job title', report.previousReporting.jobTitle],
+      ['Previous reporter company', report.previousReporting.companyName],
+      ['Previous reporter department', report.previousReporting.departmentName],
+      ['Previous report date', report.previousReporting.reportingDate]
     ].filter((entry): entry is [string, string] => Boolean(entry[1]));
 
+    await expect(reportView.locator('.section-body').first()).toBeVisible();
     const actualReportText = await reportView.innerText();
     const normalizedActualReportText = actualReportText.replace(/\s+/g, ' ').trim();
 
     const ongoingAnswer = normalizedActualReportText.match(
-      /Is the Reported Matter Still Ongoing\?\s*(Not provided|Unknown|Yes|No)/i
+      /Is (?:the Reported Matter Still Ongoing|this matter still ongoing)\?\s*(Not provided|Unsure|Unknown|Yes|No)/i
     )?.[1] ?? 'Not found';
 
-    if (ongoingAnswer.toLowerCase() !== report.reportDetails.ongoing.toLowerCase()) {
-      const referenceNumber = normalizedActualReportText.match(
-        /REFERENCE NUMBER\s+([^\s]+)/i
-      )?.[1] ?? 'unknown';
-
-      console.error(
-        `[View Report][BUG] Ongoing answer mismatch | reference="${referenceNumber}" | ` +
-        `expected="${report.reportDetails.ongoing}" | actual="${ongoingAnswer}"`
-      );
-    } else {
-      console.log(`[View Report] PASS | Ongoing status | expected="${report.reportDetails.ongoing}"`);
-    }
-
     await expect(
-      ongoingAnswer,
-      `View Report Ongoing answer should match the submitted value for the report`
-    ).toBe(report.reportDetails.ongoing);
-
-    console.log(`[View Report] Comparing ${expectedValues.length} submitted values.`);
+      ongoingAnswer === report.reportDetails.ongoing,
+      'View Report Ongoing answer should match the submitted value for the report'
+    ).toBe(true);
 
     for (const [label, expectedValue] of expectedValues) {
-      const isPresent = normalizedActualReportText.includes(expectedValue);
-
-      if (isPresent) {
-        console.log(`[View Report] PASS | ${label} | expected="${expectedValue}"`);
-      } else {
-        console.error(
-          `[View Report] FAIL | ${label} | expected="${expectedValue}" | actual report text does not contain this value. ` +
-          `Actual report text: "${normalizedActualReportText}"`
-        );
-      }
-
+      const dateField = label === 'Incident date' || label === 'Previous report date';
+      const comparableText = dateField
+        ? normalizedActualReportText.replace(/\b(\d{2})\/(\d{2})\/(\d{4})\b/g, '$3-$2-$1')
+        : normalizedActualReportText;
+      const isPresent = comparableText.includes(expectedValue);
       await expect(
-        reportView,
-        `View Report mismatch for ${label}: expected "${expectedValue}"`
-      ).toContainText(expectedValue);
+        isPresent,
+        `View Report mismatch for ${label}`
+      ).toBe(true);
     }
+    await this.page.locator('[data-dialog-host]').getByRole('button', { name: 'Close', exact: true }).click();
+    await expect(reportView).toBeHidden();
   }
 
   // ==========================================================

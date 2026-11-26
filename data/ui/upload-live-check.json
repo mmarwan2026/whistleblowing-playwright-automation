@@ -1,0 +1,36 @@
+{
+  "capturedAt": "2026-11-05T17:39:21.294Z",
+  "checks": [
+    {
+      "requirementId": "13.2",
+      "status": "Fixed",
+      "step": "Supporting Documents — valid bulk upload",
+      "finding": "Live upload through the actual file chooser accepted and displayed correctly packaged, nonempty DOCX, TXT and XLSX files together. The earlier failure used an empty TXT fixture and is superseded by this valid-file check.",
+      "screenshot": "live-evidence/valid-bulk-upload.png",
+      "observedText": "Language\nEnglish\nعربي\nReporter Information\nReport Details\nIndividuals Involved\nEntities Involved\nPrevious Reporting\n6\nSupporting Documents\n7\nDeclaration and Consent\nSupporting Documents\n\nPlease upload any documents or information that support your report, such as emails, messages, screenshots, photographs, contracts, invoices, reports, or system records. Where possible, provide files in their original format and briefly explain how each item relates to the reported matter.\n\ni\nFile Upload Guidance: Document metadata (such as the author's name) may be visible to the assessment team. If you wish to remain anonymous, review your files before uploading. Files cannot be downloaded or removed after submission, so ensure you upload the correct versions.\n\nSupporting Documents*\nNo.\tUpload File\tFile Description*\n1\t\nuireviewword.docx\nRemove\n\t\n2\t\nuireviewtext.txt\nRemove\n\t\n3\t\nuireviewsheet.xlsx\nRemove\n\t\n4\t\nUpload File\t\nI don't have any documents to upload\nPrevious\nNext\n\n© 2026 Red Sea Global | Whistleblowing Platform\n\nQUICK EXIT",
+      "tableRows": [
+        "1uireviewword.docxRemove",
+        "2uireviewtext.txtRemove",
+        "3uireviewsheet.xlsxRemove",
+        "4Upload File"
+      ]
+    },
+    {
+      "requirementId": "13.3",
+      "status": "Fixed",
+      "step": "Supporting Documents — duplicate valid file",
+      "finding": "After a successful initial upload, uploading the identical DOCX again did not add a second document row.",
+      "before": 1,
+      "after": 1,
+      "screenshot": "live-evidence/valid-duplicate-upload.png",
+      "observedText": "Language\nEnglish\nعربي\nReporter Information\nReport Details\nIndividuals Involved\nEntities Involved\nPrevious Reporting\n6\nSupporting Documents\n7\nDeclaration and Consent\nSupporting Documents\n\nPlease upload any documents or information that support your report, such as emails, messages, screenshots, photographs, contracts, invoices, reports, or system records. Where possible, provide files in their original format and briefly explain how each item relates to the reported matter.\n\ni\nFile Upload Guidance: Document metadata (such as the author's name) may be visible to the assessment team. If you wish to remain anonymous, review your files before uploading. Files cannot be downloaded or removed after submission, so ensure you upload the correct versions.\n\nSupporting Documents*\nDuplicate Attachment are not allowed.\n\nPlease keep only one copy of each file and delete any duplicates.\n\nClose\nNo.\tUpload File\tFile Description*\n1\t\nuireviewword.docx\nRemove\n\t\n2\t\nuireviewtext.txt\nRemove\n\t\n3\t\nuireviewsheet.xlsx\nRemove\n\t\n4\t\nUpload File\t\nI don't have any documents to upload\nPrevious\nNext\n\n© 2026 Red Sea Global | Whistleblowing Platform\n\nQUICK EXIT",
+      "tableRows": [
+        "1uireviewword.docxRemove",
+        "2uireviewtext.txtRemove",
+        "3uireviewsheet.xlsxRemove",
+        "4Upload File"
+      ]
+    }
+  ],
+  "observations": []
+}

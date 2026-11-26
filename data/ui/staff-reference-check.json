@@ -1,0 +1,47 @@
+{
+  "capturedAt": "2026-11-05T18:43:09.742Z",
+  "checks": [
+    {
+      "requirementId": "13.1",
+      "status": "Cannot verify",
+      "step": "Staff — report-reference search",
+      "finding": "The live staff login rejected the configured QA credentials (Login failed). Reference-number visibility/search cannot be tested until valid staff access is available. No staff record was changed."
+    }
+  ],
+  "observations": [
+    {
+      "path": "/login",
+      "headings": [
+        "Log in to your account",
+        "Login failed"
+      ],
+      "alerts": [
+        ""
+      ],
+      "buttons": [
+        "English",
+        "العربية",
+        "Login",
+        "Continue with RSG Account",
+        "OK"
+      ],
+      "inputs": [
+        {
+          "id": "user",
+          "type": "text",
+          "placeholder": "Enter your email"
+        },
+        {
+          "id": "pass",
+          "type": "password",
+          "placeholder": "••••••••••••"
+        },
+        {
+          "id": "",
+          "type": "checkbox",
+          "placeholder": ""
+        }
+      ]
+    }
+  ]
+}

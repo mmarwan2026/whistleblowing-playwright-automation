@@ -40,7 +40,7 @@ test(
 
         await submit.reporterInfo.fill({
             identityType: 'anonymous',
-            reporterCategory: 'Employee'
+            relationshipToRsg: 'Employee'
         });
 
         await submit.reporterInfo.next();
@@ -73,12 +73,12 @@ test(
         // PERSON(S) INVOLVED
         // ============================================================
 
-        await submit.personsInvolved.verifyLoaded();
+        await submit.individualsInvolved.verifyLoaded();
 
-        await submit.personsInvolved
+        await submit.individualsInvolved
             .selectCanIdentify('No');
 
-        await submit.personsInvolved.next();
+        await submit.individualsInvolved.next();
 
 
         // ============================================================
