@@ -2,6 +2,77 @@ import { test } from '@playwright/test';
 
 const announcedCases = new WeakSet<object>();
 
+export type WorkflowStatus =
+  | 'HEADER'
+  | 'TEST'
+  | 'SETUP'
+  | 'RUNNING'
+  | 'PASS'
+  | 'FAIL'
+  | 'WARN'
+  | 'REF'
+  | 'ACCESS CODE'
+  | 'SKIP';
+
+const ansi = {
+  reset: '\x1b[0m',
+  brightCyan: '\x1b[96m',
+  blue: '\x1b[34m',
+  yellow: '\x1b[33m',
+  green: '\x1b[32m',
+  red: '\x1b[31m',
+  orange: '\x1b[38;5;208m',
+  magenta: '\x1b[35m',
+  gray: '\x1b[90m',
+} as const;
+
+const statusColors: Record<WorkflowStatus, string> = {
+  HEADER: ansi.brightCyan,
+  TEST: ansi.brightCyan,
+  SETUP: ansi.blue,
+  RUNNING: ansi.yellow,
+  PASS: ansi.green,
+  FAIL: ansi.red,
+  WARN: ansi.orange,
+  REF: ansi.magenta,
+  'ACCESS CODE': ansi.magenta,
+  SKIP: ansi.gray,
+};
+
+const statusPattern = /^\[(HEADER|TEST|SETUP|RUNNING|PASS|FAIL|WARN|REF|ACCESS CODE|SKIP)\]/;
+const statusLabelWidth = 10;
+const roleColumnWidth = 18;
+
+function supportsAnsiColors(): boolean {
+  return !process.env.NO_COLOR && (!!process.stdout.isTTY || !!process.env.FORCE_COLOR);
+}
+
+export function colorizeWorkflowLine(line: string): string {
+  if (!supportsAnsiColors()) return line;
+  if (/^(?:E2E\b|Browser:|\[\d{2}\/\d{2}\])/.test(line)) {
+    return `${ansi.brightCyan}${line}${ansi.reset}`;
+  }
+  if (/^(?:={10,}|-{10,})$/.test(line)) return `${ansi.gray}${line}${ansi.reset}`;
+  const status = statusPattern.exec(line)?.[1] as WorkflowStatus | undefined;
+  if (!status) return line;
+  const label = `[${status}]`;
+  return `${statusColors[status]}${label}${ansi.reset}${line.slice(label.length)}`;
+}
+
+export function formatWorkflowOutputLine(line: string): string {
+  const result = /^\[RESULT\]\s+(PASSED|FAILED|SKIPPED)(.*)$/i.exec(line);
+  if (result) {
+    const status = result[1].toUpperCase() === 'PASSED' ? 'PASS'
+      : result[1].toUpperCase() === 'FAILED' ? 'FAIL' : 'SKIP';
+    return colorizeWorkflowLine(formatWorkflowLine(status, 'Result', `${result[1].toUpperCase()}${result[2]}`));
+  }
+  const section = /^\[(SETUP|TEST|WARN|SKIP)\]\s+(.+)$/.exec(line);
+  const normalized = section && !section[2].includes('|')
+    ? formatWorkflowLine(section[1] as 'SETUP' | 'TEST' | 'WARN' | 'SKIP', section[1] === 'SETUP' ? 'Setup' : 'Test', section[2])
+    : line;
+  return colorizeWorkflowLine(normalized);
+}
+
 export function safeFailureReason(error: unknown): string {
   const message = error && typeof error === 'object' && 'message' in error
     ? String(error.message) : '';
@@ -14,8 +85,8 @@ export function safeFailureReason(error: unknown): string {
   return message.split('\n')[0].trim() || 'Workflow or setup error';
 }
 
-export function formatWorkflowLine(status: 'RUNNING' | 'PASS' | 'FAIL', role: string, action: string): string {
-  return `[${status}]${status === 'RUNNING' ? ' ' : '  '}${role.padEnd(11)} | ${action}`;
+export function formatWorkflowLine(status: Exclude<WorkflowStatus, 'HEADER' | 'REF' | 'ACCESS CODE'>, role: string, action: string): string {
+  return `[${status}]`.padEnd(statusLabelWidth) + `${role.padEnd(roleColumnWidth)} | ${action}`;
 }
 
 type WorkflowStage = {
@@ -38,9 +109,7 @@ export function logVerifiedReportCredentials(
   if (!/^\d{6}$/.test(accessCode)) {
     throw new Error('Generated access code is invalid.');
   }
-  console.log(verification?.compact
-    ? `[PASS] ${verification.action}`
-    : formatWorkflowLine('PASS', verification?.role ?? 'Verify', verification?.action ?? 'Verify Report Submission'));
+  console.log(formatWorkflowLine('PASS', verification?.role ?? 'Verify', verification?.action ?? 'Verify Report Submission'));
   console.log(`[REF]         ${reference}`);
   console.log(`[ACCESS CODE] ${accessCode}`);
 }
@@ -61,9 +130,8 @@ export async function logWorkflowStage<T>(stage: WorkflowStage, action: () => Pr
     announcedCases.add(info);
     console.log(`[CASE] ${id}`);
   };
-  const line = (status: 'RUNNING' | 'PASS' | 'FAIL') => stage.compact
-    ? `[${status}] ${stage.action}`
-    : formatWorkflowLine(status, stage.role === 'Lead Investigator' ? 'Lead' : stage.role, stage.action);
+  const line = (status: 'RUNNING' | 'PASS' | 'FAIL') =>
+    formatWorkflowLine(status, stage.role === 'Lead Investigator' ? 'Lead' : stage.role, stage.action);
   announceCase();
   console.log(line('RUNNING'));
   try {

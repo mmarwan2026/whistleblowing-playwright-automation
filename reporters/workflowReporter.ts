@@ -1,18 +1,15 @@
 import type { FullConfig, FullResult, Reporter, Suite, TestCase, TestError, TestResult } from '@playwright/test/reporter';
 import { basename, relative } from 'node:path';
-import { formatWorkflowLine, safeFailureReason } from '../utils/workflowLogger';
+import { formatWorkflowLine, formatWorkflowOutputLine, safeFailureReason } from '../utils/workflowLogger';
 
 const isE2E = (test: TestCase) => /[/\\]e2e[/\\]/.test(test.location.file);
 const cleanTitle = (title: string) => title.replace(/\s+@\w+/g, '').trim();
-const workflowLine = /^(?:\[\d{2}\/\d{2}\]|\[(?:SETUP|FOLLOW-UP|VERIFICATION|TEST|RUNNING|PASS|FAIL|CASE|REF|ACCESS CODE|COVERAGE|ERROR|PHASE|EVIDENCE|RESULT)\])/;
+const workflowLine = /^(?:\[\d{2}\/\d{2}\]|\[(?:SETUP|FOLLOW-UP|VERIFICATION|TEST|RUNNING|PASS|FAIL|WARN|SKIP|CASE|REF|ACCESS CODE|COVERAGE|ERROR|PHASE|EVIDENCE|RESULT)\])/;
 const divider = '='.repeat(52);
 const separator = '-'.repeat(52);
 
-function colorizeWorkflowLine(line: string): string {
-  if (!process.stdout.isTTY) return line;
-  if (line.startsWith('[PASS]')) return `\x1b[32m${line}\x1b[0m`;
-  if (line.startsWith('[SETUP]')) return `\x1b[36m${line}\x1b[0m`;
-  return line;
+function printWorkflowLines(...lines: string[]): void {
+  console.log(lines.map(formatWorkflowOutputLine).join('\n'));
 }
 
 function browserName(test: TestCase): string {
@@ -79,13 +76,14 @@ export default class WorkflowReporter implements Reporter {
     }
     const followUpTests = this.tests.filter(test => /05-reporter-follow-up-view-report\.e2e\.spec\.ts$/i.test(test.location.file));
     if (followUpTests.length) {
-      console.log(`${divider}\nE2E 05 | REPORTER FOLLOW-UP VIEW REPORT\nBrowser: Chromium | Total Scenarios: ${followUpTests.length}\n${divider}`);
+      printWorkflowLines(divider, 'E2E 05 | REPORTER FOLLOW-UP VIEW REPORT',
+        `Browser: Chromium | Total Scenarios: ${followUpTests.length}`, divider);
     }
   }
 
   onTestBegin(test: TestCase): void {
     if (!isE2E(test)) {
-      console.log(`[TEST] START | ${cleanTitle(test.title)} | ${browserName(test)}`);
+      console.log(formatWorkflowOutputLine(formatWorkflowLine('TEST', 'Test', `START | ${cleanTitle(test.title)} | ${browserName(test)}`)));
       return;
     }
     if (/05-reporter-follow-up-view-report\.e2e\.spec\.ts$/i.test(test.location.file)) return;
@@ -93,9 +91,10 @@ export default class WorkflowReporter implements Reporter {
     const group = this.tests.filter(candidate => groupKey(candidate) === key);
     if (!this.printedGroups.has(key)) {
       this.printedGroups.add(key);
-      console.log(`${divider}\n${featureLabel(test)}\nBrowser: ${browserName(test)} | Scenarios: ${group.length}\n${divider}`);
+      printWorkflowLines(divider, featureLabel(test),
+        `Browser: ${browserName(test)} | Scenarios: ${group.length}`, divider);
     }
-    console.log(`\n[${group.indexOf(test) + 1}/${group.length}] ${scenarioLabel(test.title).toUpperCase()}\n${separator}`);
+    printWorkflowLines('', `[${String(group.indexOf(test) + 1).padStart(2, '0')}/${String(group.length).padStart(2, '0')}] ${scenarioLabel(test.title).toUpperCase()}`, separator);
   }
 
   private clearActiveLine(): void {
@@ -103,11 +102,12 @@ export default class WorkflowReporter implements Reporter {
   }
 
   private showLine(line: string): void {
+    const formatted = formatWorkflowOutputLine(line);
     if (this.activeLine && this.updateTerminalLine) {
       this.clearActiveLine();
-      process.stdout.write(`${colorizeWorkflowLine(line)}\n${this.activeLine.text}`);
+      process.stdout.write(`${formatted}\n${formatWorkflowOutputLine(this.activeLine.text)}`);
     } else {
-      process.stdout.write(`${colorizeWorkflowLine(line)}\n`);
+      process.stdout.write(`${formatted}\n`);
     }
   }
 
@@ -138,14 +138,14 @@ export default class WorkflowReporter implements Reporter {
         if (this.updateTerminalLine && test) {
           this.clearActiveLine();
           this.activeLine = { testId: test.id, text: line };
-          process.stdout.write(line);
+          process.stdout.write(formatWorkflowOutputLine(line));
         }
       } else if (line.startsWith('[PASS]') || line.startsWith('[FAIL]')) {
         if (this.activeLine?.testId === test?.id) {
           this.clearActiveLine();
           this.activeLine = undefined;
         }
-        process.stdout.write(`${colorizeWorkflowLine(line)}\n`);
+        process.stdout.write(`${formatWorkflowOutputLine(line)}\n`);
       } else if (line.startsWith('[ACCESS CODE]')) {
         const accessCode = line.slice('[ACCESS CODE]'.length).trim();
         this.showAccessCode(accessCode);
@@ -171,11 +171,12 @@ export default class WorkflowReporter implements Reporter {
       const action = this.activeLine.text.replace(/^\[RUNNING\]\s*/, '');
       this.clearActiveLine();
       this.activeLine = undefined;
-      process.stdout.write(`[FAIL]  ${action}: ${safeFailureReason(result.error)}\n`);
+      process.stdout.write(`${formatWorkflowOutputLine(formatWorkflowLine('FAIL', 'Test', `${action}: ${safeFailureReason(result.error)}`))}\n`);
     }
     if (!isE2E(test)) {
-      if (result.status === 'passed') console.log(`[TEST] PASS | ${cleanTitle(test.title)}`);
-      else if (result.status !== 'skipped') console.error(formatWorkflowLine('FAIL', 'Test', safeFailureReason(result.error)));
+      if (result.status === 'passed') console.log(formatWorkflowOutputLine(formatWorkflowLine('PASS', 'Test', cleanTitle(test.title))));
+      else if (result.status === 'skipped') console.log(formatWorkflowOutputLine(formatWorkflowLine('SKIP', 'Test', cleanTitle(test.title))));
+      else console.error(formatWorkflowOutputLine(formatWorkflowLine('FAIL', 'Test', safeFailureReason(result.error))));
       return;
     }
     if (/05-reporter-follow-up-view-report\.e2e\.spec\.ts$/i.test(test.location.file)) {
@@ -189,11 +190,11 @@ export default class WorkflowReporter implements Reporter {
     const caseLabel = this.caseByTest.get(test.id);
     const suffix = caseLabel ? ` | Case: ${caseLabel}` : '';
     if (result.status === 'skipped') {
-      console.log(`[RESULT] SKIPPED${suffix}`);
+      console.log(formatWorkflowOutputLine(formatWorkflowLine('SKIP', 'Test', `Scenario${suffix} skipped`)));
       return;
     }
     if (result.status === 'passed') {
-      console.log(`[RESULT] PASSED${suffix}`);
+      console.log(formatWorkflowOutputLine(formatWorkflowLine('PASS', 'Test', `Scenario${suffix} passed`)));
       return;
     }
     const evidence = result.attachments.find(attachment => attachment.path && /trace|screenshot|video/i.test(attachment.name));
@@ -202,37 +203,29 @@ export default class WorkflowReporter implements Reporter {
   }
 
   onError(error: TestError): void {
-    console.error(formatWorkflowLine('FAIL', 'Run', safeFailureReason(error)));
+    console.error(formatWorkflowOutputLine(formatWorkflowLine('FAIL', 'Run', safeFailureReason(error))));
   }
 
   onEnd(_result: FullResult): void {
     if (this.listOnly) return;
-    const followUpTests = this.tests.filter(test => /05-reporter-follow-up-view-report\.e2e\.spec\.ts$/i.test(test.location.file));
-    if (!followUpTests.length) return;
-    const green = (value: string) => process.stdout.isTTY ? `\x1b[32m${value}\x1b[0m` : value;
-    const red = (value: string) => process.stdout.isTTY ? `\x1b[31m${value}\x1b[0m` : value;
-    const label = (test: TestCase) => {
-      const id = /^(E2E-[A-Z0-9-]+)/.exec(test.title)?.[1] || test.title;
-      const branch = /another reporting channel/i.test(test.title) ? 'Another Channel'
-        : /first-time reporting/i.test(test.title) ? 'First-Time' : 'Platform';
-      const details = /minimum details/i.test(test.title) ? 'Minimum Details'
-        : /full details/i.test(test.title) ? 'Full Details' : 'Mixed Details';
-      return `${id.padEnd(10)} ${branch.padEnd(16)} ${details}`;
-    };
-    const passed = followUpTests.filter(test => ['expected', 'flaky'].includes(test.outcome())).length;
-    const failed = followUpTests.filter(test => test.outcome() === 'unexpected').length;
-    const skipped = followUpTests.filter(test => test.outcome() === 'skipped').length;
-    console.log(`\n${divider}\nE2E 05 | EXECUTION SUMMARY\n${divider}`);
-    for (const group of ['ANONYMOUS', 'IDENTIFIED']) {
-      console.log(`\n${group}\n${separator}`);
-      for (const test of followUpTests.filter(test => new RegExp(group, 'i').test(test.title))) {
-        const status = ['expected', 'flaky'].includes(test.outcome()) ? green('[PASS]')
-          : test.outcome() === 'skipped' ? '[SKIP]' : red('[FAIL]');
-        console.log(`${status} ${label(test)}`);
-      }
-    }
-    const total = followUpTests.length;
-    const rate = total ? (passed / total * 100).toFixed(2) : '0.00';
-    console.log(`\n${separator}\nTotal     : ${total}\nPassed    : ${passed}\nFailed    : ${failed}\nSkipped   : ${skipped}\nPass Rate : ${rate}%\n${separator}\nOVERALL RESULT: ${failed || skipped ? red('FAILED') : green('PASSED')}\n${divider}`);
+    const e2eTests = this.tests.filter(isE2E);
+    if (!e2eTests.length) return;
+    const passed = e2eTests.filter(test => ['expected', 'flaky'].includes(test.outcome())).length;
+    const failed = e2eTests.filter(test => test.outcome() === 'unexpected').length;
+    const skipped = e2eTests.filter(test => test.outcome() === 'skipped').length;
+    const total = e2eTests.length;
+    const overallPassed = failed === 0 && skipped === 0;
+    printWorkflowLines(
+      '',
+      divider,
+      'EXECUTION SUMMARY',
+      divider,
+      `Total Scenarios : ${total}`,
+      `Passed          : ${passed}`,
+      `Failed          : ${failed}`,
+      `Skipped         : ${skipped}`,
+      formatWorkflowLine(overallPassed ? 'PASS' : 'FAIL', 'Summary', overallPassed ? 'Final Result: PASSED' : 'Final Result: FAILED'),
+      divider,
+    );
   }
 }
