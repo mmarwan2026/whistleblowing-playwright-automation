@@ -419,19 +419,6 @@ test.describe(
                             );
 
 
-                        let pauseButton =
-                            actionsContainer.getByRole(
-                                'button',
-                                {
-                                    name:
-                                        'Pause',
-
-                                    exact:
-                                        true,
-                                },
-                            );
-
-
                         if (await startButton.isVisible()) {
                             await startButton.click();
                             const dialog = page.locator('[data-dialog-host="popup"]');
@@ -455,10 +442,6 @@ test.describe(
                             );
                             const refreshedActionsButton = assignedTask.getByRole('button', { name: 'Actions' });
                             await refreshedActionsButton.click();
-                            pauseButton = refreshedActionsButton.locator('..').getByRole('button', {
-                                name: 'Pause',
-                                exact: true,
-                            });
                         }
 
                         await expect(
@@ -23625,7 +23608,7 @@ test.describe(
         );
         test(
             'STAFF-AAPA-E2E-029A | Calculate Priority with all criteria rated Low',
-            async ({ page }) => {
+            async () => {
                 // KEEP EXISTING CODE — NO CHANGE
             },
         );

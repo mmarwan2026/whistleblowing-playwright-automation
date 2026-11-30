@@ -48,8 +48,10 @@ export class SupportingDocumentsStep {
     });
     const checked = answer === 'No';
     await expect(checkbox).toBeEnabled();
-    await checkbox.setChecked(checked);
-    await expect(checkbox).toBeChecked({ checked });
+    await expect.poll(async () => {
+      if (await checkbox.isChecked() !== checked) await checkbox.click();
+      return checkbox.isChecked();
+    }).toBe(checked);
     await checkbox.press('Tab');
   }
 

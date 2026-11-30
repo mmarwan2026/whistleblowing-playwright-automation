@@ -15,7 +15,7 @@ import { IdentifiedReportFlow } from '../../flows/public/IdentifiedReportFlow';
 import { FollowUpFlow } from '../../flows/public/FollowUpFlow';
 import type { ReportData } from '../../models/public/ReportData';
 import type { FollowUpCredentials } from '../../models/public/FollowUpCredentials';
-import { verifyFollowUpReportSections } from '../../assertions/followUpReportVerification';
+import { verifyFollowUpReportSections, type Coverage } from '../../assertions/followUpReportVerification';
 import { loggedWorkflowStep, logVerifiedReportCredentials } from '../../utils/workflowLogger';
 
 type ReportingType = 'Anonymous' | 'Identified';
@@ -28,10 +28,14 @@ type Scenario = {
   documents: 'Yes' | 'No';
 };
 
-const summary = { passed: 0, failed: 0, verified: 0, expected: 0, hidden: 0, missing: 0, failedFields: 0, started: Date.now() };
-
 const stage = (role: 'Reporter' | 'System' | 'Verify', action: string) =>
-  ({ caseId: () => undefined, role, action });
+  ({ caseId: () => undefined, role, action, compact: true });
+
+const branchLabel = (scenario: Scenario): string => scenario.name.startsWith('another')
+  ? 'Another Channel' : scenario.name.startsWith('first-time') ? 'First-Time' : 'Platform Reporting';
+
+const detailsLabel = (scenario: Scenario): string => scenario.name.includes('full')
+  ? 'Full Details' : scenario.name.includes('minimum') ? 'Minimum Details' : 'Mixed Details';
 
 function buildReport(scenario: Scenario, type: ReportingType): ReportData {
   const report: ReportData = { ...structuredClone(scenario.data), declarationAndConsent: { acknowledged: true } };
@@ -66,7 +70,7 @@ async function verifyHiddenSections(page: Page, report: ReportData): Promise<num
   return verified;
 }
 
-async function verifySubmittedReport(page: Page, credentials: FollowUpCredentials, report: ReportData): Promise<void> {
+async function verifySubmittedReport(page: Page, credentials: FollowUpCredentials, report: ReportData): Promise<Coverage> {
   const followUp = new FollowUpFlow(page);
   await loggedWorkflowStep('Open the Follow-Up page',
     stage('Reporter', 'Open Follow-Up Page'), async () => {
@@ -86,13 +90,9 @@ async function verifySubmittedReport(page: Page, credentials: FollowUpCredential
       await followUp.casePage.expectReferenceNumber(credentials.referenceNumber);
       await followUp.casePage.viewReport();
     });
-  const coverage = await verifyFollowUpReportSections(page, report);
-  summary.expected += coverage.expectedVisible;
-  summary.verified += coverage.verified;
-  summary.hidden += coverage.visibilityChecks + await verifyHiddenSections(page, report);
-  summary.missing += coverage.missing.length;
-  summary.failedFields += coverage.failed.length;
-  console.log(`[COVERAGE] expected=${coverage.expectedVisible} verified=${coverage.verified} failed=${coverage.failed.length} hidden=${coverage.hidden.length} missing=${coverage.missing.length}`);
+  console.log('[VERIFICATION]');
+  const coverage = await verifyFollowUpReportSections(page, report, true, true);
+  const hiddenChecks = coverage.visibilityChecks + await verifyHiddenSections(page, report);
 
   // Reload the authenticated case and verify that the saved report still matches.
   await loggedWorkflowStep('Reload and verify saved report',
@@ -104,29 +104,32 @@ async function verifySubmittedReport(page: Page, credentials: FollowUpCredential
       await followUp.casePage.expectLoaded();
       await followUp.casePage.expectReferenceNumber(credentials.referenceNumber);
       await followUp.casePage.viewReport();
-      const persisted = await verifyFollowUpReportSections(page, report);
-      summary.expected += persisted.expectedVisible;
-      summary.verified += persisted.verified;
-      summary.hidden += persisted.visibilityChecks + await verifyHiddenSections(page, report);
-      summary.missing += persisted.missing.length;
-      summary.failedFields += persisted.failed.length;
+      const persisted = await verifyFollowUpReportSections(page, report, false);
+      await verifyHiddenSections(page, report);
       expect(persisted.failed, 'Persisted report field mismatches').toEqual([]);
       expect(persisted.missing, 'Persisted report missing fields').toEqual([]);
     });
+  return { ...coverage, hidden: coverage.hidden, visibilityChecks: hiddenChecks };
 }
 
 function addScenarios(type: ReportingType, scenarios: Scenario[]): void {
   test.describe(`${type} Follow-Up View Report`, () => {
-    for (const scenario of scenarios) {
+    for (const [index, scenario] of scenarios.entries()) {
       test(`${scenario.testId} | ${type} follow-up opens View Report for ${scenario.name} @e2e @public @followup`,
         async ({ browser }) => {
           test.setTimeout(180_000);
-          console.log(`[SETUP] ${scenario.testId} | ${type} | ${scenario.name} | Individuals=${scenario.individuals} Entities=${scenario.entities} Documents=${scenario.documents}`);
-          const started = Date.now();
+          const ordinal = type === 'Anonymous' ? index + 1 : index + 5;
+          console.log(`\n[${String(ordinal).padStart(2, '0')}/08] ${scenario.testId} | ${type} | ${branchLabel(scenario)}`);
+          console.log(detailsLabel(scenario));
+          console.log('-'.repeat(48));
+          console.log(`Individuals : ${scenario.individuals}`);
+          console.log(`Entities    : ${scenario.entities}`);
+          console.log(`Documents   : ${scenario.documents}`);
+          let phase = 'Report Submission';
           try {
           const report = buildReport(scenario, type);
 
-          console.log(`[SETUP] FRESH ${type.toUpperCase()} REPORT`);
+          console.log('[SETUP]');
           const submissionContext = await browser.newContext();
           let credentials: FollowUpCredentials;
           try {
@@ -138,24 +141,27 @@ function addScenarios(type: ReportingType, scenarios: Scenario[]): void {
                   : new AnonymousReportFlow(submissionPage).submit(report, scenario.testId);
               });
             logVerifiedReportCredentials(credentials.referenceNumber, credentials.pin,
-              { role: 'System', action: 'Verify Report Submission' });
-            console.log('[PASS]  System      | Fresh report submitted; access code masked');
+              { role: 'System', action: 'Verify Report Submission', compact: true });
           } finally {
             await submissionContext.close();
           }
 
-          console.log('[TEST] FOLLOW-UP VIEW REPORT');
+          phase = 'Follow-Up Access';
+          console.log('[FOLLOW-UP]');
           const followUpContext = await browser.newContext();
           try {
-            await verifySubmittedReport(await followUpContext.newPage(), credentials, report);
+            phase = 'Report Verification';
+            const coverage = await verifySubmittedReport(await followUpContext.newPage(), credentials, report);
+            const applicable = coverage.expectedVisible;
+            console.log(`[COVERAGE] Verified: ${coverage.verified}/${applicable} | Hidden: ${coverage.hidden.length} | Missing: ${coverage.missing.length}`);
           } finally {
             await followUpContext.close();
           }
-          summary.passed++;
-          console.log(`[PASS]  System      | Scenario ${scenario.testId} completed in ${Date.now() - started}ms`);
+          console.log('[RESULT] PASSED');
           } catch (error) {
-            summary.failed++;
-            console.error(`[FAIL]  System      | Scenario ${scenario.testId} failed after ${Date.now() - started}ms`);
+            console.error(`[ERROR] ${error instanceof Error ? error.message.split('\n')[0] : String(error)}`);
+            console.error(`[PHASE] ${phase}`);
+            console.error('[RESULT] FAILED');
             throw error;
           }
         });
@@ -176,9 +182,3 @@ addScenarios('Identified', [
   { name: 'first-time reporting - mixed details', testId: 'E2E-019', data: FullIdentifiedFirstTimeReportData, individuals: 'No', entities: 'Yes', documents: 'Yes' },
   { name: 'platform reporting - minimum details', testId: 'E2E-017-B', data: FullIdentifiedReportData, individuals: 'No', entities: 'No', documents: 'No' },
 ]);
-
-test.afterAll(() => {
-  const total = summary.passed + summary.failed;
-  const skipped = 8 - total;
-  console.log(`[COVERAGE] FINAL scenarios=8 passed=${summary.passed} failed=${summary.failed} skipped=${skipped} passRate=${total ? (100 * summary.passed / total).toFixed(1) : '0.0'}% expected=${summary.expected} verified=${summary.verified} failedFields=${summary.failedFields} missing=${summary.missing} verifiedHidden=${summary.hidden} duration=${Date.now() - summary.started}ms status=${summary.failed ? 'FAILED' : 'PASSED'}`);
-});

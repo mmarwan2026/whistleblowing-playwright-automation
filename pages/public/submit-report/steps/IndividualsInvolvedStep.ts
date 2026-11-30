@@ -19,10 +19,13 @@ export class IndividualsInvolvedStep {
 
   async selectCanIdentify(answer: IndividualsInvolvedData['canIdentify']): Promise<void> {
     const checkbox = this.unknownDetails();
-    if (answer === 'No' && !(await checkbox.isChecked())) await checkbox.click();
-    if (answer === 'Yes' && await checkbox.isChecked()) await checkbox.click();
-    if (answer === 'No') await expect(checkbox).toBeChecked();
-    if (answer === 'Yes') await expect(checkbox).not.toBeChecked();
+    const checked = answer === 'No';
+    await expect.poll(async () => {
+      if (await checkbox.isChecked() !== checked) await checkbox.click();
+      return checkbox.isChecked();
+    }).toBe(checked);
+    await checkbox.press('Tab');
+    await expect(checkbox).toBeChecked({ checked });
   }
 
   private row(index: number): Locator { return this.table().getByRole('row').nth(index + 1); }
@@ -67,8 +70,10 @@ export class IndividualsInvolvedStep {
       const checkbox = this.page.getByRole('checkbox', {
         name: 'Select this option if the reported matter involves a member of the Internal Audit team.', exact: true
       });
-      if ((await checkbox.isChecked()) !== data.involvesInternalAuditTeam) await checkbox.click();
-      await expect(checkbox).toBeChecked({ checked: data.involvesInternalAuditTeam });
+      await expect.poll(async () => {
+        if (await checkbox.isChecked() !== data.involvesInternalAuditTeam) await checkbox.click();
+        return checkbox.isChecked();
+      }).toBe(data.involvesInternalAuditTeam);
     }
     if (data.canIdentify === 'Yes' && data.individuals) {
       for (let i = 0; i < data.individuals.length; i++) {

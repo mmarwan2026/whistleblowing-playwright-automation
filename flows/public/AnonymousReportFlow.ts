@@ -154,9 +154,6 @@ export class AnonymousReportFlow {
     await runStep('06 | Complete supporting documents', 'Complete Supporting Documents', async () => {
       await this.submitPage.supportingDocuments.verifyLoaded();
       await this.submitPage.supportingDocuments.fill(report.supportingDocuments);
-      if (report.supportingDocuments.hasSupportingDocuments === 'No') {
-        await this.submitPage.supportingDocuments.selectEvidenceAnswer('No');
-      }
       await options.afterSupportingDocuments?.();
       await this.submitPage.supportingDocuments.next();
     });

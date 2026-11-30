@@ -35,10 +35,6 @@ export const SPECIAL_CIRCUMSTANCES = [
 
 export const REVIEW_COMMENTS = 'Synthetic QA review: assessment evidence and proposed investigation route reviewed; proceed with corroboration and documented follow-up.';
 export const ASSIGNMENT_RATIONALE = 'Synthetic QA: investigate the potential conflict of interest through a special audit of supplier decisions and supporting evidence.';
-const ADDITIONAL_ATTACHMENT = 'data/files/AI_Summary_Valid_document.docx';
-// The attachment widget removes punctuation from the uploaded basename.
-const ADDITIONAL_ATTACHMENT_NAME = /^AI[_ ]?Summary[_ ]?Valid[_ ]?document\.docx$/;
-
 async function withAssessmentLoaded(page: Page, action: () => Promise<void>): Promise<void> {
   const responsePromise = page.waitForResponse(response =>
     /\/UDAs\/getPrimitiveColumnUdaValue\/1833\/\d+$/.test(new URL(response.url()).pathname),
@@ -259,31 +255,6 @@ async function fillReviewComments(page: Page): Promise<void> {
   await editor.fill(REVIEW_COMMENTS);
   await editor.blur();
   await expect(editor).toHaveValue(REVIEW_COMMENTS);
-}
-
-async function uploadAdditionalAttachment(page: Page): Promise<void> {
-  const task = page.locator('.task-edit-dialog:visible');
-  const section = task.locator('[data-uda-name="attachmentsadditional"]');
-  await expect(section, 'Additional Attachments field should be present').toHaveCount(1);
-  await expect(section, 'Additional Attachments section should be visible').toBeVisible();
-  if (await section.getByText(ADDITIONAL_ATTACHMENT_NAME, { exact: true }).count() > 0) return;
-  const fileInput = section.locator('input[type="file"]').first();
-  await expect(fileInput, 'Additional Attachments should expose a file input').toHaveCount(1);
-  await fileInput.setInputFiles(ADDITIONAL_ATTACHMENT);
-  const uploadSettings = page.getByText('Upload Settings', { exact: true });
-  const uploadedFile = section.getByText(ADDITIONAL_ATTACHMENT_NAME, { exact: true });
-  await expect.poll(async () => {
-    if (await uploadSettings.isVisible()) return 'settings';
-    return await uploadedFile.isVisible() ? 'uploaded' : 'pending';
-  }, { timeout: 30_000, message: 'Upload should open settings or display the uploaded attachment' }).not.toBe('pending');
-  if (await uploadSettings.isVisible()) {
-    const settings = uploadSettings.locator('xpath=ancestor::*[.//textarea and .//button[normalize-space()="Upload"]][1]');
-    await settings.getByPlaceholder('Add a note...', { exact: true })
-      .fill('Synthetic QA supporting document for the AAPA assessment.');
-    await settings.getByRole('button', { name: 'Upload', exact: true }).click();
-    await expect(uploadSettings).toBeHidden();
-  }
-  await expect(uploadedFile).toBeVisible({ timeout: 30_000 });
 }
 
 export interface AssignedAapaCase {

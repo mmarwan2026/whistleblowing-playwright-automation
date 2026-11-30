@@ -12,10 +12,10 @@ export function safeFailureReason(error: unknown): string {
   if (/ERR_NETWORK_ACCESS_DENIED/i.test(message)) return 'Network access denied';
   if (/file data stream has unexpected number of bytes|\.playwright-artifacts.*ENOENT/i.test(message))
     return 'Trace artifact write failed';
-  if (/timeout|timed out/i.test(message)) return 'Timed out waiting for the UI';
-  if (/expect\(|assert|expected/i.test(message)) return 'Assertion failed';
+  if (/timeout|timed out/i.test(message)) return message.split('\n')[0].trim() || 'Timed out waiting for the UI';
+  if (/expect\(|assert|expected/i.test(message)) return message.split('\n')[0].trim() || 'Assertion failed';
   if (/closed|crashed/i.test(message)) return 'Browser or page closed';
-  return 'Workflow or setup error';
+  return message.split('\n')[0].trim() || 'Workflow or setup error';
 }
 
 export function formatWorkflowLine(status: 'RUNNING' | 'PASS' | 'FAIL', role: string, action: string): string {
@@ -26,6 +26,7 @@ type WorkflowStage = {
   caseId: string | (() => string | undefined);
   role: 'Reporter' | 'HoD' | 'Lead Investigator' | 'Group Chief' | 'Verify' | 'System';
   action: string;
+  compact?: boolean;
 };
 
 // Call only after the submission helper has verified the response and success page.
@@ -33,7 +34,7 @@ type WorkflowStage = {
 export function logVerifiedReportCredentials(
   reference: string,
   accessCode: string,
-  verification?: { role: 'Verify' | 'System'; action: string; revealLocalAccessCode?: boolean },
+  verification?: { role: 'Verify' | 'System'; action: string; revealLocalAccessCode?: boolean; compact?: boolean },
 ): void {
   if (!/^[A-Za-z0-9]{4}(?:-[A-Za-z0-9]{4}){2}$/.test(reference)) {
     throw new Error('Generated report reference is invalid.');
@@ -41,8 +42,11 @@ export function logVerifiedReportCredentials(
   if (!/^\d{6}$/.test(accessCode)) {
     throw new Error('Generated access code is invalid.');
   }
-  console.log(formatWorkflowLine('PASS', verification?.role ?? 'Verify', verification?.action ?? 'Verify Report Submission'));
+  console.log(verification?.compact
+    ? `[PASS] ${verification.action}`
+    : formatWorkflowLine('PASS', verification?.role ?? 'Verify', verification?.action ?? 'Verify Report Submission'));
   console.log(`[REF]         ${reference}`);
+  console.log(`[ACCESS CODE] ${accessCode}`);
   if (verification?.revealLocalAccessCode && !process.env.CI &&
       !/^(prod|production)$/i.test(process.env.TEST_ENV || '') && process.env.NODE_ENV !== 'production') {
     // Worker stdout is retained in Playwright reports. Send only a one-time file ID to the reporter.
@@ -68,8 +72,9 @@ export async function logWorkflowStage<T>(stage: WorkflowStage, action: () => Pr
     announcedCases.add(info);
     console.log(`[CASE] ${id}`);
   };
-  const line = (status: 'RUNNING' | 'PASS' | 'FAIL') =>
-    formatWorkflowLine(status, stage.role === 'Lead Investigator' ? 'Lead' : stage.role, stage.action);
+  const line = (status: 'RUNNING' | 'PASS' | 'FAIL') => stage.compact
+    ? `[${status}] ${stage.action}`
+    : formatWorkflowLine(status, stage.role === 'Lead Investigator' ? 'Lead' : stage.role, stage.action);
   announceCase();
   console.log(line('RUNNING'));
   try {

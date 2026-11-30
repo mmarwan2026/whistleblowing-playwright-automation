@@ -1,5 +1,5 @@
 import { expect, Locator, Page } from '@playwright/test';
-import { EntityInvolved, EntitiesInvolvedData } from '../../../../models/public/EntitiesInvolvedData';
+import { EntitiesInvolvedData } from '../../../../models/public/EntitiesInvolvedData';
 
 export class EntitiesInvolvedStep {
   readonly entities: Locator;
@@ -20,10 +20,13 @@ export class EntitiesInvolvedStep {
 
   async selectCanIdentify(answer: EntitiesInvolvedData['canIdentify']): Promise<void> {
     const checkbox = this.unknownDetails();
-    if (answer === 'No' && !(await checkbox.isChecked())) await checkbox.click();
-    if (answer === 'Yes' && await checkbox.isChecked()) await checkbox.click();
-    if (answer === 'No') await expect(checkbox).toBeChecked();
-    if (answer === 'Yes') await expect(checkbox).not.toBeChecked();
+    const checked = answer === 'No';
+    await expect.poll(async () => {
+      if (await checkbox.isChecked() !== checked) await checkbox.click();
+      return checkbox.isChecked();
+    }).toBe(checked);
+    await checkbox.press('Tab');
+    await expect(checkbox).toBeChecked({ checked });
   }
 
   async addEntity(): Promise<void> { await this.addButton().click(); }

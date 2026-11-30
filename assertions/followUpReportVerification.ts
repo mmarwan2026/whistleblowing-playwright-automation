@@ -3,7 +3,7 @@ import { basename } from 'node:path';
 import type { SubmissionReportData } from '../data/e2e/SubmissionReportData';
 import { loggedWorkflowStep } from '../utils/workflowLogger';
 
-type Coverage = {
+export type Coverage = {
   expectedVisible: number;
   verified: number;
   failed: string[];
@@ -20,7 +20,7 @@ const sectionNames = [
   'Entities Involved', 'Previous Reporting', 'Supporting Documents'
 ] as const;
 
-export async function verifyFollowUpReportSections(page: Page, report: SubmissionReportData): Promise<Coverage> {
+export async function verifyFollowUpReportSections(page: Page, report: SubmissionReportData, logSteps = true, compactLogs = false): Promise<Coverage> {
   const dialog = page.locator('[data-dialog-host]');
   const bodies = dialog.locator('.section-body');
   const coverage: Coverage = {
@@ -76,9 +76,10 @@ export async function verifyFollowUpReportSections(page: Page, report: Submissio
     else coverage.hidden.push({ field: label, submitted: true, category: 'not exposed',
       expectedVisibility: 'undocumented', reason: 'The dial code is not displayed separately in View Report.' });
   };
-  const verifySection = (name: string, run: () => Promise<void>) =>
-    loggedWorkflowStep(`Verify View Report: ${name}`,
-      { caseId: () => undefined, role: 'Verify', action: name }, run);
+  const verifySection = (name: string, run: () => Promise<void>) => logSteps
+    ? loggedWorkflowStep(`Verify View Report: ${name}`,
+      { caseId: () => undefined, role: 'Verify', action: name, compact: compactLogs }, run)
+    : run();
 
   try {
     if (report.individualsInvolved.canIdentify === 'No') coverage.notApplicable.push('Individual detail fields');
@@ -187,11 +188,12 @@ export async function verifyFollowUpReportSections(page: Page, report: Submissio
       for (const [index, description] of (documents.fileDescriptions ?? []).entries())
         await rowValue(5, index, 'Attachment description', description);
     });
-    return coverage;
   } finally {
     await test.info().attach('follow-up-field-coverage', {
       body: JSON.stringify(coverage, null, 2), contentType: 'application/json'
     });
-    console.log(`[COVERAGE] expected=${coverage.expectedVisible} verified=${coverage.verified} failed=${coverage.failed.length} hidden=${coverage.hidden.length} missing=${coverage.missing.length}`);
+    // The scenario owns the single coverage line so reload verification is
+    // not counted as a second execution of every field.
   }
+  return coverage;
 }

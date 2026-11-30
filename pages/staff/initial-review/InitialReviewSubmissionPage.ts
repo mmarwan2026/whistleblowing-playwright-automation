@@ -137,10 +137,6 @@ export class InitialReviewSubmissionPage {
         });
     }
 
-    private async getSelectedValue(): Promise<string> {
-        return this.submissionActionSelect.inputValue();
-    }
-
     async verifySelectedAction(
         action: SubmissionAction,
     ): Promise<void> {

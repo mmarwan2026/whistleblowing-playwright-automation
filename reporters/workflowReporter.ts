@@ -6,7 +6,7 @@ import { formatWorkflowLine, safeFailureReason } from '../utils/workflowLogger';
 
 const isE2E = (test: TestCase) => /[/\\]e2e[/\\]/.test(test.location.file);
 const cleanTitle = (title: string) => title.replace(/\s+@\w+/g, '').trim();
-const workflowLine = /^\[(?:SETUP|TEST|RUNNING|PASS|FAIL|CASE|REF|ACCESS CODE|LOCAL ACCESS CODE|COVERAGE)\]/;
+const workflowLine = /^(?:\[\d{2}\/\d{2}\]|\[(?:SETUP|FOLLOW-UP|VERIFICATION|TEST|RUNNING|PASS|FAIL|CASE|REF|ACCESS CODE|LOCAL ACCESS CODE|COVERAGE|ERROR|PHASE|EVIDENCE|RESULT)\])/;
 const divider = '='.repeat(52);
 const separator = '-'.repeat(52);
 
@@ -71,6 +71,10 @@ export default class WorkflowReporter implements Reporter {
       }
       console.log(`Total: ${this.tests.length} tests`);
     }
+    const followUpTests = this.tests.filter(test => /05-reporter-follow-up-view-report\.e2e\.spec\.ts$/i.test(test.location.file));
+    if (followUpTests.length) {
+      console.log(`${divider}\nE2E 05 | REPORTER FOLLOW-UP VIEW REPORT\nBrowser: Chromium | Total Scenarios: ${followUpTests.length}\n${divider}`);
+    }
   }
 
   onTestBegin(test: TestCase): void {
@@ -78,6 +82,7 @@ export default class WorkflowReporter implements Reporter {
       console.log(`[TEST] START | ${cleanTitle(test.title)} | ${browserName(test)}`);
       return;
     }
+    if (/05-reporter-follow-up-view-report\.e2e\.spec\.ts$/i.test(test.location.file)) return;
     const key = groupKey(test);
     const group = this.tests.filter(candidate => groupKey(candidate) === key);
     if (!this.printedGroups.has(key)) {
@@ -130,7 +135,7 @@ export default class WorkflowReporter implements Reporter {
         }
         process.stdout.write(`${line}\n`);
       } else if (line.startsWith('[ACCESS CODE]')) {
-        // Only the validated, one-time local handoff below may display a credential.
+        this.showLine(line);
       } else if (line.startsWith('[LOCAL ACCESS CODE]')) {
         const fileName = line.slice('[LOCAL ACCESS CODE]'.length).trim();
         if (!/^whistle-e2e-access-[a-f0-9]{32}\.txt$/.test(fileName)) continue;
@@ -146,7 +151,14 @@ export default class WorkflowReporter implements Reporter {
           try { unlinkSync(filePath); } catch { /* Already removed or unavailable. */ }
         }
       } else if (line.startsWith('[REF]') || line.startsWith('[COVERAGE]') ||
-                 line.startsWith('[SETUP]') || line.startsWith('[TEST]')) {
+                 line.startsWith('[SETUP]') || line.startsWith('[TEST]') ||
+                 line.startsWith('[FOLLOW-UP]') || line.startsWith('[VERIFICATION]') ||
+                 line.startsWith('[ERROR]') || line.startsWith('[PHASE]') ||
+                 line.startsWith('[EVIDENCE]') || line.startsWith('[RESULT]')) {
+        this.showLine(line);
+      } else if (/^\[\d{2}\/\d{2}\]/.test(line)) {
+        this.showLine(line);
+      } else if (/^-{48,}$/.test(line)) {
         this.showLine(line);
       }
     }
@@ -165,6 +177,14 @@ export default class WorkflowReporter implements Reporter {
     if (!isE2E(test)) {
       if (result.status === 'passed') console.log(`[TEST] PASS | ${cleanTitle(test.title)}`);
       else if (result.status !== 'skipped') console.error(formatWorkflowLine('FAIL', 'Test', safeFailureReason(result.error)));
+      return;
+    }
+    if (/05-reporter-follow-up-view-report\.e2e\.spec\.ts$/i.test(test.location.file)) {
+      if (result.status !== 'passed' && result.status !== 'skipped') {
+        const evidence = result.attachments.find(attachment => attachment.path && /trace|screenshot|video/i.test(attachment.name));
+        console.error(`[ERROR] ${safeFailureReason(result.error)}`);
+        if (evidence?.path) console.error(`[EVIDENCE] ${relative(process.cwd(), evidence.path).replace(/\\/g, '/')}`);
+      }
       return;
     }
     const caseLabel = this.caseByTest.get(test.id);
@@ -188,9 +208,32 @@ export default class WorkflowReporter implements Reporter {
 
   onEnd(_result: FullResult): void {
     if (this.listOnly) return;
-    const passed = this.tests.filter(test => ['expected', 'flaky'].includes(test.outcome())).length;
-    const failed = this.tests.filter(test => test.outcome() === 'unexpected').length;
-    const skipped = this.tests.filter(test => test.outcome() === 'skipped').length;
-    console.log(`\n${divider}\nE2E EXECUTION SUMMARY\nTotal  : ${this.tests.length}\nPassed : ${passed}\nFailed : ${failed}\nStatus : ${failed ? 'FAILED' : 'PASSED'}${skipped ? `\nSkipped: ${skipped}` : ''}\n${divider}`);
+    const followUpTests = this.tests.filter(test => /05-reporter-follow-up-view-report\.e2e\.spec\.ts$/i.test(test.location.file));
+    if (!followUpTests.length) return;
+    const green = (value: string) => process.stdout.isTTY ? `\x1b[32m${value}\x1b[0m` : value;
+    const red = (value: string) => process.stdout.isTTY ? `\x1b[31m${value}\x1b[0m` : value;
+    const label = (test: TestCase) => {
+      const id = /^(E2E-[A-Z0-9-]+)/.exec(test.title)?.[1] || test.title;
+      const branch = /another reporting channel/i.test(test.title) ? 'Another Channel'
+        : /first-time reporting/i.test(test.title) ? 'First-Time' : 'Platform';
+      const details = /minimum details/i.test(test.title) ? 'Minimum Details'
+        : /full details/i.test(test.title) ? 'Full Details' : 'Mixed Details';
+      return `${id.padEnd(10)} ${branch.padEnd(16)} ${details}`;
+    };
+    const passed = followUpTests.filter(test => ['expected', 'flaky'].includes(test.outcome())).length;
+    const failed = followUpTests.filter(test => test.outcome() === 'unexpected').length;
+    const skipped = followUpTests.filter(test => test.outcome() === 'skipped').length;
+    console.log(`\n${divider}\nE2E 05 | EXECUTION SUMMARY\n${divider}`);
+    for (const group of ['ANONYMOUS', 'IDENTIFIED']) {
+      console.log(`\n${group}\n${separator}`);
+      for (const test of followUpTests.filter(test => new RegExp(group, 'i').test(test.title))) {
+        const status = ['expected', 'flaky'].includes(test.outcome()) ? green('[PASS]')
+          : test.outcome() === 'skipped' ? '[SKIP]' : red('[FAIL]');
+        console.log(`${status} ${label(test)}`);
+      }
+    }
+    const total = followUpTests.length;
+    const rate = total ? (passed / total * 100).toFixed(2) : '0.00';
+    console.log(`\n${separator}\nTotal     : ${total}\nPassed    : ${passed}\nFailed    : ${failed}\nSkipped   : ${skipped}\nPass Rate : ${rate}%\n${separator}\nOVERALL RESULT: ${failed || skipped ? red('FAILED') : green('PASSED')}\n${divider}`);
   }
 }

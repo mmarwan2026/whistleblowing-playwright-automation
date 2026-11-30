@@ -1,4 +1,4 @@
-import { expect, test, type Browser, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 import { resolveRoute } from '../../../../config/urls';
 import { LoginFlow } from '../../../../flows/staff/LoginFlow';
