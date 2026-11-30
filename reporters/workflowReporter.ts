@@ -8,6 +8,13 @@ const workflowLine = /^(?:\[\d{2}\/\d{2}\]|\[(?:SETUP|FOLLOW-UP|VERIFICATION|TES
 const divider = '='.repeat(52);
 const separator = '-'.repeat(52);
 
+function colorizeWorkflowLine(line: string): string {
+  if (!process.stdout.isTTY) return line;
+  if (line.startsWith('[PASS]')) return `\x1b[32m${line}\x1b[0m`;
+  if (line.startsWith('[SETUP]')) return `\x1b[36m${line}\x1b[0m`;
+  return line;
+}
+
 function browserName(test: TestCase): string {
   const name = test.parent.project()?.use.browserName || test.parent.project()?.name || 'unknown';
   return name.charAt(0).toUpperCase() + name.slice(1);
@@ -98,9 +105,9 @@ export default class WorkflowReporter implements Reporter {
   private showLine(line: string): void {
     if (this.activeLine && this.updateTerminalLine) {
       this.clearActiveLine();
-      process.stdout.write(`${line}\n${this.activeLine.text}`);
+      process.stdout.write(`${colorizeWorkflowLine(line)}\n${this.activeLine.text}`);
     } else {
-      process.stdout.write(`${line}\n`);
+      process.stdout.write(`${colorizeWorkflowLine(line)}\n`);
     }
   }
 
@@ -138,7 +145,7 @@ export default class WorkflowReporter implements Reporter {
           this.clearActiveLine();
           this.activeLine = undefined;
         }
-        process.stdout.write(`${line}\n`);
+        process.stdout.write(`${colorizeWorkflowLine(line)}\n`);
       } else if (line.startsWith('[ACCESS CODE]')) {
         const accessCode = line.slice('[ACCESS CODE]'.length).trim();
         this.showAccessCode(accessCode);
