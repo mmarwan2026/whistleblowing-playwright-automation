@@ -54,6 +54,7 @@ export default class WorkflowReporter implements Reporter {
   private listOnly = false;
   private printedGroups = new Set<string>();
   private caseByTest = new Map<string, string>();
+  private displayedAccessCodes = new Set<string>();
   private outputRemainder = new Map<string, string>();
   private updateTerminalLine = false;
   private activeLine?: { testId: string; text: string };
@@ -105,6 +106,12 @@ export default class WorkflowReporter implements Reporter {
     }
   }
 
+  private showAccessCode(accessCode: string): void {
+    if (this.displayedAccessCodes.has(accessCode)) return;
+    this.displayedAccessCodes.add(accessCode);
+    this.showLine(`[ACCESS CODE] ${accessCode}`);
+  }
+
   private forward(chunk: string | Buffer, test: TestCase | undefined, stream: NodeJS.WriteStream): void {
     if (test && !isE2E(test)) {
       stream.write(chunk);
@@ -135,7 +142,8 @@ export default class WorkflowReporter implements Reporter {
         }
         process.stdout.write(`${line}\n`);
       } else if (line.startsWith('[ACCESS CODE]')) {
-        this.showLine(line);
+        const accessCode = line.slice('[ACCESS CODE]'.length).trim();
+        this.showAccessCode(accessCode);
       } else if (line.startsWith('[LOCAL ACCESS CODE]')) {
         const fileName = line.slice('[LOCAL ACCESS CODE]'.length).trim();
         if (!/^whistle-e2e-access-[a-f0-9]{32}\.txt$/.test(fileName)) continue;
@@ -144,7 +152,7 @@ export default class WorkflowReporter implements Reporter {
           const localTerminal = !!process.stdout.isTTY && !process.env.CI &&
             !/^(prod|production)$/i.test(process.env.TEST_ENV || '') && process.env.NODE_ENV !== 'production';
           const code = localTerminal ? readFileSync(filePath, 'utf8') : '';
-          if (localTerminal && /^\d{6}$/.test(code)) this.showLine(`[ACCESS CODE] ${code}`);
+          if (localTerminal && /^\d{6}$/.test(code)) this.showAccessCode(code);
         } catch {
           // The full code is shown only when the local one-time handoff succeeds.
         } finally {
