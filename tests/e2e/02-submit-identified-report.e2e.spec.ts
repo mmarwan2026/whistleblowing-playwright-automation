@@ -70,7 +70,6 @@ test.describe('Identified Report Submission - E2E', () => {
             {
               role: 'System',
               action: 'Verify Report Submission',
-              revealLocalAccessCode: false,
             },
           );
         },

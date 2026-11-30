@@ -131,7 +131,6 @@ test.describe('Anonymous Full Report Submission - E2E', () => {
         logVerifiedReportCredentials(result.referenceNumber, result.pin, {
           role: 'Verify',
           action: 'Verify Report Submission',
-          revealLocalAccessCode: true,
         });
       },
     );

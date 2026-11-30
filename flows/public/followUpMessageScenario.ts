@@ -61,7 +61,7 @@ export async function createFreshFollowUpReport(browser: Browser, type: Reporter
       stage('Reporter', `Submit ${type} Report`),
       () => submitReport(page, report, `E2E-010-${type}`));
     logVerifiedReportCredentials(credentials.referenceNumber, credentials.pin,
-      { role: 'System', action: 'Verify Report Submission', revealLocalAccessCode: true });
+    { role: 'System', action: 'Verify Report Submission' });
     return credentials;
   } finally {
     await context.close();

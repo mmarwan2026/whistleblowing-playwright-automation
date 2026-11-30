@@ -1,12 +1,10 @@
 import type { FullConfig, FullResult, Reporter, Suite, TestCase, TestError, TestResult } from '@playwright/test/reporter';
-import { readFileSync, unlinkSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { basename, join, relative } from 'node:path';
+import { basename, relative } from 'node:path';
 import { formatWorkflowLine, safeFailureReason } from '../utils/workflowLogger';
 
 const isE2E = (test: TestCase) => /[/\\]e2e[/\\]/.test(test.location.file);
 const cleanTitle = (title: string) => title.replace(/\s+@\w+/g, '').trim();
-const workflowLine = /^(?:\[\d{2}\/\d{2}\]|\[(?:SETUP|FOLLOW-UP|VERIFICATION|TEST|RUNNING|PASS|FAIL|CASE|REF|ACCESS CODE|LOCAL ACCESS CODE|COVERAGE|ERROR|PHASE|EVIDENCE|RESULT)\])/;
+const workflowLine = /^(?:\[\d{2}\/\d{2}\]|\[(?:SETUP|FOLLOW-UP|VERIFICATION|TEST|RUNNING|PASS|FAIL|CASE|REF|ACCESS CODE|COVERAGE|ERROR|PHASE|EVIDENCE|RESULT)\])/;
 const divider = '='.repeat(52);
 const separator = '-'.repeat(52);
 
@@ -144,20 +142,6 @@ export default class WorkflowReporter implements Reporter {
       } else if (line.startsWith('[ACCESS CODE]')) {
         const accessCode = line.slice('[ACCESS CODE]'.length).trim();
         this.showAccessCode(accessCode);
-      } else if (line.startsWith('[LOCAL ACCESS CODE]')) {
-        const fileName = line.slice('[LOCAL ACCESS CODE]'.length).trim();
-        if (!/^whistle-e2e-access-[a-f0-9]{32}\.txt$/.test(fileName)) continue;
-        const filePath = join(tmpdir(), fileName);
-        try {
-          const localTerminal = !!process.stdout.isTTY && !process.env.CI &&
-            !/^(prod|production)$/i.test(process.env.TEST_ENV || '') && process.env.NODE_ENV !== 'production';
-          const code = localTerminal ? readFileSync(filePath, 'utf8') : '';
-          if (localTerminal && /^\d{6}$/.test(code)) this.showAccessCode(code);
-        } catch {
-          // The full code is shown only when the local one-time handoff succeeds.
-        } finally {
-          try { unlinkSync(filePath); } catch { /* Already removed or unavailable. */ }
-        }
       } else if (line.startsWith('[REF]') || line.startsWith('[COVERAGE]') ||
                  line.startsWith('[SETUP]') || line.startsWith('[TEST]') ||
                  line.startsWith('[FOLLOW-UP]') || line.startsWith('[VERIFICATION]') ||

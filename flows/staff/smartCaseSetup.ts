@@ -121,7 +121,7 @@ export async function createFreshPublicReport(browser: Browser, testId: string):
     });
   expect(result, 'A fresh report must be submitted exactly once').toBeDefined();
   logVerifiedReportCredentials(result!.referenceNumber, result!.accessCode!,
-    { role: 'System', action: 'Verify Report Submission', revealLocalAccessCode: true });
+    { role: 'System', action: 'Verify Report Submission' });
   return result!;
 }
 

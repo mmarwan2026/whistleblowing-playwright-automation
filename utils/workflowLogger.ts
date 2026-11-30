@@ -1,8 +1,4 @@
 import { test } from '@playwright/test';
-import { randomBytes } from 'node:crypto';
-import { writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 
 const announcedCases = new WeakSet<object>();
 
@@ -34,7 +30,7 @@ type WorkflowStage = {
 export function logVerifiedReportCredentials(
   reference: string,
   accessCode: string,
-  verification?: { role: 'Verify' | 'System'; action: string; revealLocalAccessCode?: boolean; compact?: boolean },
+  verification?: { role: 'Verify' | 'System'; action: string; compact?: boolean },
 ): void {
   if (!/^[A-Za-z0-9]{4}(?:-[A-Za-z0-9]{4}){2}$/.test(reference)) {
     throw new Error('Generated report reference is invalid.');
@@ -47,13 +43,6 @@ export function logVerifiedReportCredentials(
     : formatWorkflowLine('PASS', verification?.role ?? 'Verify', verification?.action ?? 'Verify Report Submission'));
   console.log(`[REF]         ${reference}`);
   console.log(`[ACCESS CODE] ${accessCode}`);
-  if (verification?.revealLocalAccessCode && !process.env.CI &&
-      !/^(prod|production)$/i.test(process.env.TEST_ENV || '') && process.env.NODE_ENV !== 'production') {
-    // Worker stdout is retained in Playwright reports. Send only a one-time file ID to the reporter.
-    const fileName = `whistle-e2e-access-${randomBytes(16).toString('hex')}.txt`;
-    writeFileSync(join(tmpdir(), fileName), accessCode, { flag: 'wx', mode: 0o600 });
-    console.log(`[LOCAL ACCESS CODE] ${fileName}`);
-  }
 }
 
 export async function logWorkflowStage<T>(stage: WorkflowStage, action: () => Promise<T>): Promise<T> {
